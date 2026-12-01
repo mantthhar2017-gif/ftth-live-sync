@@ -42,6 +42,9 @@ jobs:
           IQ_TZ = timezone(timedelta(hours=3))
           TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
           TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "204598344").strip()
+          # Polite per-run cap per account so admin.ftth.iq never rate-limits (429);
+          # rotates automatically every 10 minutes until all 980 subscribers have live real power!
+          MAX_POWER_CHECKS_PER_ACCOUNT = 150
 
           ACCOUNTS = []
           if os.environ.get("FTTH_ALHIL_USER") and os.environ.get("FTTH_ALHIL_PASS"):
@@ -70,10 +73,8 @@ jobs:
                   print("Telegram error:", e)
 
           def extract_power_and_status(obj):
-              """Flexibly parse rxPower (dBm) and ONT status (Up/Down) from /api/subscriptions/device/ont JSON."""
               if not isinstance(obj, dict):
                   return None, ""
-              # Unwrap nested data/result if present
               inner = obj.get("model") if isinstance(obj.get("model"), dict) else (obj.get("data") if isinstance(obj.get("data"), dict) else obj)
               rx_val = None
               ont_status = ""
@@ -93,17 +94,6 @@ jobs:
                           ont_status = str(v.get("displayValue") or v.get("name") or "").strip()
                       else:
                           ont_status = str(v).strip()
-              # Fallback: look for any negative float string in values
-              if rx_val is None:
-                  for v in inner.values():
-                      if isinstance(v, (int, float)) and -45.0 <= float(v) <= -1.0:
-                          rx_val = round(float(v), 2)
-                          break
-                      if isinstance(v, str):
-                          m = re.match(r"^\s*(-\d{1,2}(?:\.\d{1,2})?)\s*$", v)
-                          if m:
-                              rx_val = round(float(m.group(1)), 2)
-                              break
               return rx_val, ont_status
 
           def login_ftth(page, acct):
@@ -126,7 +116,7 @@ jobs:
               page.wait_for_timeout(5000)
               print(f"✅ [{acct['code']}] تم تسجيل الدخول — الرابط الحالي: {page.url}")
 
-          def fetch_account_data_by_fat(page, acct):
+          def fetch_account_data_by_fat(page, acct, prev_map):
               captured_fats = {}
               captured_subs = {}
               auth_token_holder = {"auth": ""}
@@ -152,7 +142,6 @@ jobs:
                       for item in items:
                           if not isinstance(item, dict):
                               continue
-                          # 1) Official FAT & FDT from /customers
                           if "deviceDetails" in item and "customer" in item:
                               cid = str((item.get("customer") or {}).get("id") or "").strip()
                               dd = item.get("deviceDetails") or {}
@@ -172,7 +161,6 @@ jobs:
                                       "sn": sn_raw,
                                       "username": uname_raw,
                                   }
-                          # 2) Live subscription status, session & expiry from /subscriptions
                           elif "hasActiveSession" in item and "customer" in item:
                               cid = str((item.get("customer") or {}).get("id") or "").strip()
                               if cid:
@@ -227,56 +215,86 @@ jobs:
               page.remove_listener("request", on_request)
               page.remove_listener("response", on_response)
 
-              # PHASE 3: Pull REAL LIVE OPTICAL POWER (dBm) & ONT Status (Up/Down) via /api/subscriptions/device/ont?username=...
+              # PHASE 3: Polite Rate-Limit-Safe Rolling Optical Power Fetcher (1 by 1 with delay + 429 backoff)
               now_utc_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+              now_iq_str = datetime.now(IQ_TZ).strftime("%Y-%m-%d %H:%M")
               all_cids = list(set(captured_fats.keys()) | set(captured_subs.keys()))
-              usernames_to_query = []
+
+              # Prioritize subscribers with NO real power yet, then oldest powerUpdatedAt first!
+              candidates = []
               cid_to_uname = {}
               for cid in all_cids:
                   u = (captured_subs.get(cid, {}).get("username") or captured_fats.get(cid, {}).get("username") or "").strip()
                   if u:
                       cid_to_uname[cid] = u
-                      usernames_to_query.append(u)
-              usernames_to_query = list(dict.fromkeys(usernames_to_query))
+                      old = prev_map.get(cid, {})
+                      has_real = bool(old.get("isRealPower") and old.get("rxPower") is not None)
+                      last_ts = str(old.get("powerUpdatedAt") or "")
+                      candidates.append((0 if not has_real else 1, last_ts, u))
 
-              print(f"⚡ [{acct['code']}] جاري سحب البور الضوئي الحقيقي (dBm) لـ {len(usernames_to_query)} مشترك من API المشروع الوطني...")
+              candidates.sort(key=lambda x: (x[0], x[1]))
+              usernames_to_query = [x[2] for x in candidates[:MAX_POWER_CHECKS_PER_ACCOUNT]]
+
+              print(f"⚡ [{acct['code']}] سحب البور الحقيقي بهدوء (تجنباً لـ 429) لدفعة {len(usernames_to_query)} مشترك...")
               ont_power_map = {}
               if usernames_to_query:
-                  raw_results = page.evaluate(
+                  eval_res = page.evaluate(
                       """async ({ usernames, authHeader }) => {
+                          const sleep = (ms) => new Promise(r => setTimeout(r, ms));
                           const out = {};
+                          const stats = { ok: 0, rateLimited: 0, otherErr: 0 };
                           const headers = { 'Accept': 'application/json' };
                           if (authHeader) headers['Authorization'] = authHeader;
-                          const batchSize = 10;
-                          for (let i = 0; i < usernames.length; i += batchSize) {
-                              const chunk = usernames.slice(i, i + batchSize);
-                              await Promise.all(chunk.map(async (u) => {
-                                  try {
-                                      const res = await fetch('/api/subscriptions/device/ont?username=' + encodeURIComponent(u), {
+                          let consecutive429 = 0;
+
+                          for (let i = 0; i < usernames.length; i++) {
+                              const u = usernames[i];
+                              try {
+                                  let res = await fetch('/api/subscriptions/device/ont?username=' + encodeURIComponent(u), {
+                                      method: 'GET',
+                                      headers,
+                                      credentials: 'include'
+                                  });
+                                  if (res.status === 429) {
+                                      stats.rateLimited++;
+                                      consecutive429++;
+                                      await sleep(3500);
+                                      res = await fetch('/api/subscriptions/device/ont?username=' + encodeURIComponent(u), {
                                           method: 'GET',
                                           headers,
                                           credentials: 'include'
                                       });
-                                      if (res.ok) {
-                                          out[u] = await res.json();
+                                      if (res.status === 429) {
+                                          stats.rateLimited++;
+                                          if (consecutive429 >= 5) break;
+                                          await sleep(5000);
+                                          continue;
                                       }
-                                  } catch (e) {}
-                              }));
+                                  }
+                                  if (res.ok) {
+                                      consecutive429 = 0;
+                                      stats.ok++;
+                                      out[u] = await res.json();
+                                  } else {
+                                      stats.otherErr++;
+                                  }
+                              } catch (e) {
+                                  stats.otherErr++;
+                              }
+                              await sleep(550);
                           }
-                          return out;
+                          return { out, stats };
                       }""",
                       {"usernames": usernames_to_query, "authHeader": auth_token_holder["auth"]}
                   )
-                  if isinstance(raw_results, dict):
-                      sample_printed = False
-                      for u, payload in raw_results.items():
-                          if not sample_printed and payload:
-                              print(f"🔬 [{acct['code']}] عينة استجابة البور الحقيقي ({u}): {json.dumps(payload, ensure_ascii=False)}")
-                              sample_printed = True
-                          rx_v, st_v = extract_power_and_status(payload)
-                          if rx_v is not None or st_v:
-                              ont_power_map[u] = {"rxPower": rx_v, "ontStatus": st_v}
-              print(f"✅ [{acct['code']}] تم سحب البور الحقيقي بنجاح لـ {len(ont_power_map)} مشترك!")
+                  raw_results = (eval_res or {}).get("out") or {}
+                  stats = (eval_res or {}).get("stats") or {}
+                  print(f"📊 [{acct['code']}] إحصائية طلبات البور: نجح {stats.get('ok', 0)} | حد ضغط (429): {stats.get('rateLimited', 0)} | أخطاء أخرى: {stats.get('otherErr', 0)}")
+                  for u, payload in raw_results.items():
+                      rx_v, st_v = extract_power_and_status(payload)
+                      if rx_v is not None or st_v:
+                          ont_power_map[u] = {"rxPower": rx_v, "ontStatus": st_v, "powerUpdatedAt": now_iq_str}
+              print(f"✅ [{acct['code']}] تم حفظ البور الحقيقي لـ {len(ont_power_map)} مشترك في هذه الدورة!")
 
               merged = []
               for cid in all_cids:
@@ -306,6 +324,7 @@ jobs:
                       "rxPower": pwr_info.get("rxPower"),
                       "ontStatus": pwr_info.get("ontStatus", ""),
                       "isRealPower": pwr_info.get("rxPower") is not None,
+                      "powerUpdatedAt": pwr_info.get("powerUpdatedAt", ""),
                   })
               return merged
 
@@ -333,7 +352,7 @@ jobs:
                       context = browser.new_context()
                       page = context.new_page()
                       try:
-                          subs = fetch_account_data_by_fat(page, acct)
+                          subs = fetch_account_data_by_fat(page, acct, prev_map)
                           all_subs.extend(subs)
                       except Exception as e:
                           print(f"⚠️ خطأ في حساب {acct['code']}: {e}")
@@ -361,6 +380,7 @@ jobs:
                       s["rxPower"] = old["rxPower"]
                       s["ontStatus"] = old.get("ontStatus", "")
                       s["isRealPower"] = bool(old.get("isRealPower", False))
+                      s["powerUpdatedAt"] = old.get("powerUpdatedAt", "")
                   s["newlyActivated"] = False
                   s["newlyExpired"] = False
                   if old:
@@ -387,7 +407,7 @@ jobs:
               with open("live_sync.json", "w", encoding="utf-8") as f:
                   json.dump(out, f, ensure_ascii=False, indent=2)
 
-              print(f"🎉 اكتملت المزامنة المباشرة ({now_iq}): {out['activeCount']} شغال | {out['expiredCount']} منتهي/طافي | ⚡ {real_pwr_cnt} قراءة بور حقيقية!")
+              print(f"🎉 اكتملت المزامنة المباشرة ({now_iq}): {out['activeCount']} شغال | {out['expiredCount']} منتهي/طافي | ⚡ {real_pwr_cnt} إجمالي قراءات البور الحقيقية!")
 
               if newly_activated or newly_expired:
                   lines = [f"📡 <b>تحديث تلقائي بالبور الحقيقي — رادار FTTH IQ ({now_iq})</b>"]
