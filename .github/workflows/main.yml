@@ -74,7 +74,7 @@ jobs:
               if not isinstance(obj, dict):
                   return None, ""
               # Unwrap nested data/result if present
-              inner = obj.get("data") if isinstance(obj.get("data"), dict) else obj
+              inner = obj.get("model") if isinstance(obj.get("model"), dict) else (obj.get("data") if isinstance(obj.get("data"), dict) else obj)
               rx_val = None
               ont_status = ""
               for k, v in inner.items():
