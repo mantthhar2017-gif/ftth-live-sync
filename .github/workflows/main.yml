@@ -69,12 +69,48 @@ jobs:
               except Exception as e:
                   print("Telegram error:", e)
 
+          def extract_power_and_status(obj):
+              """Flexibly parse rxPower (dBm) and ONT status (Up/Down) from /api/subscriptions/device/ont JSON."""
+              if not isinstance(obj, dict):
+                  return None, ""
+              # Unwrap nested data/result if present
+              inner = obj.get("data") if isinstance(obj.get("data"), dict) else obj
+              rx_val = None
+              ont_status = ""
+              for k, v in inner.items():
+                  kl = str(k).lower()
+                  if v is None:
+                      continue
+                  if any(t in kl for t in ("rx", "power", "received", "signal", "optical", "dbm")):
+                      try:
+                          num = float(str(v).replace("dBm", "").replace("dbm", "").strip())
+                          if -45.0 <= num <= 5.0:
+                              rx_val = round(num, 2)
+                      except Exception:
+                          pass
+                  if any(t in kl for t in ("status", "state", "oper", "link")):
+                      if isinstance(v, dict):
+                          ont_status = str(v.get("displayValue") or v.get("name") or "").strip()
+                      else:
+                          ont_status = str(v).strip()
+              # Fallback: look for any negative float string in values
+              if rx_val is None:
+                  for v in inner.values():
+                      if isinstance(v, (int, float)) and -45.0 <= float(v) <= -1.0:
+                          rx_val = round(float(v), 2)
+                          break
+                      if isinstance(v, str):
+                          m = re.match(r"^\s*(-\d{1,2}(?:\.\d{1,2})?)\s*$", v)
+                          if m:
+                              rx_val = round(float(m.group(1)), 2)
+                              break
+              return rx_val, ont_status
+
           def login_ftth(page, acct):
               print(f"🔐 [{acct['code']}] فتح بوابة admin.ftth.iq ...")
               page.goto("https://admin.ftth.iq/", wait_until="domcontentloaded", timeout=60000)
               page.wait_for_selector("input[type='password']", timeout=30000)
 
-              # Verified selector for admin.ftth.iq: username input has NO type='text' attribute
               user_input = page.locator("input:not([type='password']):not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='submit'])").first
               pass_input = page.locator("input[type='password']").first
 
@@ -93,6 +129,16 @@ jobs:
           def fetch_account_data_by_fat(page, acct):
               captured_fats = {}
               captured_subs = {}
+              auth_token_holder = {"auth": ""}
+
+              def on_request(req):
+                  try:
+                      if "admin.ftth.iq/api/" in req.url:
+                          auth = req.headers.get("authorization") or req.headers.get("Authorization")
+                          if auth and not auth_token_holder["auth"]:
+                              auth_token_holder["auth"] = auth
+                  except Exception:
+                      pass
 
               def on_response(res):
                   try:
@@ -106,7 +152,7 @@ jobs:
                       for item in items:
                           if not isinstance(item, dict):
                               continue
-                          # 1) Official FAT & FDT from /customers (NEVER from username!)
+                          # 1) Official FAT & FDT from /customers
                           if "deviceDetails" in item and "customer" in item:
                               cid = str((item.get("customer") or {}).get("id") or "").strip()
                               dd = item.get("deviceDetails") or {}
@@ -150,37 +196,88 @@ jobs:
                   except Exception:
                       pass
 
+              page.on("request", on_request)
               page.on("response", on_response)
               login_ftth(page, acct)
 
               # PHASE 1: Pull official FAT numbers from /customers
               print(f"📡 [{acct['code']}] سحب أرقام الفات (FAT) من صفحة المشتركين...")
               page.goto("https://admin.ftth.iq/customers", wait_until="networkidle", timeout=60000)
-              page.wait_for_timeout(3000)
-              for _ in range(140):
-                  next_btn = page.locator("button.mat-paginator-navigation-next, [aria-label*='Next'], [aria-label*='التالي']").first
-                  if next_btn.count() == 0 or next_btn.is_disabled():
-                      break
-                  next_btn.click()
-                  page.wait_for_timeout(1200)
-              print(f"✅ [{acct['code']}] تم سحب رقم الفات الرسمي لـ {len(captured_fats)} مشترك.")
-
-              # PHASE 2: Pull live Active/Expired status & sessions from /subscriptions
-              print(f"📡 [{acct['code']}] سحب حالات الشغال والطافي من صفحة الاشتراكات...")
-              page.goto("https://admin.ftth.iq/subscriptions", wait_until="networkidle", timeout=60000)
-              page.wait_for_timeout(3000)
+              page.wait_for_timeout(2500)
               for _ in range(140):
                   next_btn = page.locator("button.mat-paginator-navigation-next, [aria-label*='Next'], [aria-label*='التالي']").first
                   if next_btn.count() == 0 or next_btn.is_disabled():
                       break
                   next_btn.click()
                   page.wait_for_timeout(1100)
+              print(f"✅ [{acct['code']}] تم سحب رقم الفات الرسمي لـ {len(captured_fats)} مشترك.")
+
+              # PHASE 2: Pull live Active/Expired status & sessions from /subscriptions
+              print(f"📡 [{acct['code']}] سحب حالات الشغال والطافي من صفحة الاشتراكات...")
+              page.goto("https://admin.ftth.iq/subscriptions", wait_until="networkidle", timeout=60000)
+              page.wait_for_timeout(2500)
+              for _ in range(140):
+                  next_btn = page.locator("button.mat-paginator-navigation-next, [aria-label*='Next'], [aria-label*='التالي']").first
+                  if next_btn.count() == 0 or next_btn.is_disabled():
+                      break
+                  next_btn.click()
+                  page.wait_for_timeout(1000)
               print(f"✅ [{acct['code']}] تم سحب حالة الاشتراك لـ {len(captured_subs)} مشترك.")
 
+              page.remove_listener("request", on_request)
               page.remove_listener("response", on_response)
 
+              # PHASE 3: Pull REAL LIVE OPTICAL POWER (dBm) & ONT Status (Up/Down) via /api/subscriptions/device/ont?username=...
               now_utc_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
-              all_cids = set(captured_fats.keys()) | set(captured_subs.keys())
+              all_cids = list(set(captured_fats.keys()) | set(captured_subs.keys()))
+              usernames_to_query = []
+              cid_to_uname = {}
+              for cid in all_cids:
+                  u = (captured_subs.get(cid, {}).get("username") or captured_fats.get(cid, {}).get("username") or "").strip()
+                  if u:
+                      cid_to_uname[cid] = u
+                      usernames_to_query.append(u)
+              usernames_to_query = list(dict.fromkeys(usernames_to_query))
+
+              print(f"⚡ [{acct['code']}] جاري سحب البور الضوئي الحقيقي (dBm) لـ {len(usernames_to_query)} مشترك من API المشروع الوطني...")
+              ont_power_map = {}
+              if usernames_to_query:
+                  raw_results = page.evaluate(
+                      """async ({ usernames, authHeader }) => {
+                          const out = {};
+                          const headers = { 'Accept': 'application/json' };
+                          if (authHeader) headers['Authorization'] = authHeader;
+                          const batchSize = 10;
+                          for (let i = 0; i < usernames.length; i += batchSize) {
+                              const chunk = usernames.slice(i, i + batchSize);
+                              await Promise.all(chunk.map(async (u) => {
+                                  try {
+                                      const res = await fetch('/api/subscriptions/device/ont?username=' + encodeURIComponent(u), {
+                                          method: 'GET',
+                                          headers,
+                                          credentials: 'include'
+                                      });
+                                      if (res.ok) {
+                                          out[u] = await res.json();
+                                      }
+                                  } catch (e) {}
+                              }));
+                          }
+                          return out;
+                      }""",
+                      {"usernames": usernames_to_query, "authHeader": auth_token_holder["auth"]}
+                  )
+                  if isinstance(raw_results, dict):
+                      sample_printed = False
+                      for u, payload in raw_results.items():
+                          if not sample_printed and payload:
+                              print(f"🔬 [{acct['code']}] عينة استجابة البور الحقيقي ({u}): {json.dumps(payload, ensure_ascii=False)}")
+                              sample_printed = True
+                          rx_v, st_v = extract_power_and_status(payload)
+                          if rx_v is not None or st_v:
+                              ont_power_map[u] = {"rxPower": rx_v, "ontStatus": st_v}
+              print(f"✅ [{acct['code']}] تم سحب البور الحقيقي بنجاح لـ {len(ont_power_map)} مشترك!")
+
               merged = []
               for cid in all_cids:
                   f_info = captured_fats.get(cid, {})
@@ -188,6 +285,8 @@ jobs:
                   exp_iso = s_info.get("expiresIso", "")
                   is_expired_by_time = bool(exp_iso and exp_iso[:19] <= now_utc_iso)
                   is_act = False if is_expired_by_time else bool(s_info.get("isActive", False))
+                  uname = cid_to_uname.get(cid, "")
+                  pwr_info = ont_power_map.get(uname, {})
                   merged.append({
                       "account": acct["code"],
                       "subId": cid,
@@ -196,7 +295,7 @@ jobs:
                       "fatNumber": f_info.get("fatNumber"),
                       "fdt": f_info.get("fdt") or s_info.get("zone") or "",
                       "sn": f_info.get("sn", ""),
-                      "username": s_info.get("username") or f_info.get("username") or "",
+                      "username": uname,
                       "status": "Active" if is_act else "Inactive",
                       "isActive": is_act,
                       "hasActiveSession": bool(s_info.get("hasActiveSession", False)) if is_act else False,
@@ -204,6 +303,9 @@ jobs:
                       "expiresIso": exp_iso,
                       "ipAddress": s_info.get("ipAddress", "") if is_act else "",
                       "serviceType": s_info.get("serviceType", "Basic"),
+                      "rxPower": pwr_info.get("rxPower"),
+                      "ontStatus": pwr_info.get("ontStatus", ""),
+                      "isRealPower": pwr_info.get("rxPower") is not None,
                   })
               return merged
 
@@ -255,6 +357,10 @@ jobs:
                       s["fdt"] = old["fdt"]
                   if not s.get("sn") and old and old.get("sn"):
                       s["sn"] = old["sn"]
+                  if s.get("rxPower") is None and old and old.get("rxPower") is not None:
+                      s["rxPower"] = old["rxPower"]
+                      s["ontStatus"] = old.get("ontStatus", "")
+                      s["isRealPower"] = bool(old.get("isRealPower", False))
                   s["newlyActivated"] = False
                   s["newlyExpired"] = False
                   if old:
@@ -266,12 +372,14 @@ jobs:
                           newly_expired.append(s)
 
               now_iq = datetime.now(IQ_TZ).strftime("%Y-%m-%d %H:%M")
+              real_pwr_cnt = sum(1 for x in all_subs if x.get("isRealPower"))
               out = {
                   "syncedAt": now_iq,
-                  "syncMode": "FAT_NUMBER_STRICT",
+                  "syncMode": "FAT_NUMBER_AND_REAL_ONT_POWER",
                   "totalCount": len(all_subs),
                   "activeCount": sum(1 for x in all_subs if x["isActive"]),
                   "expiredCount": sum(1 for x in all_subs if not x["isActive"]),
+                  "realPowerCount": real_pwr_cnt,
                   "newlyActivatedCount": len(newly_activated),
                   "newlyExpiredCount": len(newly_expired),
                   "subscribers": all_subs,
@@ -279,18 +387,19 @@ jobs:
               with open("live_sync.json", "w", encoding="utf-8") as f:
                   json.dump(out, f, ensure_ascii=False, indent=2)
 
-              print(f"🎉 اكتملت المزامنة المباشرة ({now_iq}): {out['activeCount']} شغال | {out['expiredCount']} منتهي/طافي")
+              print(f"🎉 اكتملت المزامنة المباشرة ({now_iq}): {out['activeCount']} شغال | {out['expiredCount']} منتهي/طافي | ⚡ {real_pwr_cnt} قراءة بور حقيقية!")
 
               if newly_activated or newly_expired:
-                  lines = [f"📡 <b>تحديث تلقائي برقم الفات — رادار FTTH IQ ({now_iq})</b>"]
+                  lines = [f"📡 <b>تحديث تلقائي بالبور الحقيقي — رادار FTTH IQ ({now_iq})</b>"]
                   if newly_activated:
                       lines.append(f"\n🟢 <b>تم تفعيل / تجديد ({len(newly_activated)} مشترك):</b>")
                       for x in newly_activated[:10]:
-                          lines.append(f"• {x['name']} — <b>{x.get('fat') or 'FAT'}</b> ({x.get('fdt') or ''}) [{x['account']}]")
+                          pwr_txt = f" | {x['rxPower']} dBm" if x.get("rxPower") is not None else ""
+                          lines.append(f"• {x['name']} — <b>{x.get('fat') or 'FAT'}</b>{pwr_txt} [{x['account']}]")
                   if newly_expired:
                       lines.append(f"\n🔴 <b>انتهى اشتراكهم الآن ({len(newly_expired)} مشترك):</b>")
                       for x in newly_expired[:10]:
-                          lines.append(f"• {x['name']} — <b>{x.get('fat') or 'FAT'}</b> ({x.get('fdt') or ''}) [{x['account']}]")
+                          lines.append(f"• {x['name']} — <b>{x.get('fat') or 'FAT'}</b> [{x['account']}]")
                   send_telegram_alert("\n".join(lines))
 
           if __name__ == "__main__":
@@ -303,6 +412,6 @@ jobs:
           git config user.email "bot@ftth-radar.local"
           git add live_sync.json
           if ! git diff --staged --quiet; then
-            git commit -m "🔄 Live FTTH Sync $(date -u +'%Y-%m-%d %H:%M')"
+            git commit -m "🔄 Live FTTH Sync + Real ONT Power $(date -u +'%Y-%m-%d %H:%M')"
             git push
           fi
