@@ -42,9 +42,7 @@ jobs:
           IQ_TZ = timezone(timedelta(hours=3))
           TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
           TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "204598344").strip()
-          # Polite per-run cap per account so admin.ftth.iq never rate-limits (429);
-          # rotates automatically every 10 minutes until all 980 subscribers have live real power!
-          MAX_POWER_CHECKS_PER_ACCOUNT = 150
+          MAX_POWER_CHECKS_PER_ACCOUNT = 180
 
           ACCOUNTS = []
           if os.environ.get("FTTH_ALHIL_USER") and os.environ.get("FTTH_ALHIL_PASS"):
@@ -125,7 +123,8 @@ jobs:
                   try:
                       if "admin.ftth.iq/api/" in req.url:
                           auth = req.headers.get("authorization") or req.headers.get("Authorization")
-                          if auth and not auth_token_holder["auth"]:
+                          # ALWAYS keep the freshest refreshed JWT Bearer token!
+                          if auth:
                               auth_token_holder["auth"] = auth
                   except Exception:
                       pass
@@ -188,39 +187,39 @@ jobs:
               page.on("response", on_response)
               login_ftth(page, acct)
 
-              # PHASE 1: Pull official FAT numbers from /customers
-              print(f"📡 [{acct['code']}] سحب أرقام الفات (FAT) من صفحة المشتركين...")
-              page.goto("https://admin.ftth.iq/customers", wait_until="networkidle", timeout=60000)
-              page.wait_for_timeout(2500)
-              for _ in range(140):
-                  next_btn = page.locator("button.mat-paginator-navigation-next, [aria-label*='Next'], [aria-label*='التالي']").first
-                  if next_btn.count() == 0 or next_btn.is_disabled():
-                      break
-                  next_btn.click()
-                  page.wait_for_timeout(1100)
-              print(f"✅ [{acct['code']}] تم سحب رقم الفات الرسمي لـ {len(captured_fats)} مشترك.")
-
-              # PHASE 2: Pull live Active/Expired status & sessions from /subscriptions
+              # PHASE 1: Pull live Active/Expired status & sessions from /subscriptions FIRST (while token is brand new!)
               print(f"📡 [{acct['code']}] سحب حالات الشغال والطافي من صفحة الاشتراكات...")
               page.goto("https://admin.ftth.iq/subscriptions", wait_until="networkidle", timeout=60000)
-              page.wait_for_timeout(2500)
+              page.wait_for_timeout(2000)
               for _ in range(140):
                   next_btn = page.locator("button.mat-paginator-navigation-next, [aria-label*='Next'], [aria-label*='التالي']").first
                   if next_btn.count() == 0 or next_btn.is_disabled():
                       break
                   next_btn.click()
-                  page.wait_for_timeout(1000)
+                  page.wait_for_timeout(850)
               print(f"✅ [{acct['code']}] تم سحب حالة الاشتراك لـ {len(captured_subs)} مشترك.")
 
-              page.remove_listener("request", on_request)
-              page.remove_listener("response", on_response)
+              # PHASE 2: Pull official FAT numbers from /customers
+              print(f"📡 [{acct['code']}] سحب أرقام الفات (FAT) من صفحة المشتركين...")
+              page.goto("https://admin.ftth.iq/customers", wait_until="networkidle", timeout=60000)
+              page.wait_for_timeout(2000)
+              for _ in range(140):
+                  next_btn = page.locator("button.mat-paginator-navigation-next, [aria-label*='Next'], [aria-label*='التالي']").first
+                  if next_btn.count() == 0 or next_btn.is_disabled():
+                      break
+                  next_btn.click()
+                  page.wait_for_timeout(850)
+              print(f"✅ [{acct['code']}] تم سحب رقم الفات الرسمي لـ {len(captured_fats)} مشترك.")
 
-              # PHASE 3: Polite Rate-Limit-Safe Rolling Optical Power Fetcher (1 by 1 with delay + 429 backoff)
+              # Refresh dashboard briefly before Phase 3 so Angular refreshes the JWT token!
+              page.goto("https://admin.ftth.iq/dashboard", wait_until="networkidle", timeout=60000)
+              page.wait_for_timeout(1500)
+
+              # PHASE 3: Fetch real optical power using the freshest JWT token (auto-retrying on 401!)
               now_utc_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
               now_iq_str = datetime.now(IQ_TZ).strftime("%Y-%m-%d %H:%M")
               all_cids = list(set(captured_fats.keys()) | set(captured_subs.keys()))
 
-              # Prioritize subscribers with NO real power yet, then oldest powerUpdatedAt first!
               candidates = []
               cid_to_uname = {}
               for cid in all_cids:
@@ -230,97 +229,106 @@ jobs:
                       old = prev_map.get(cid, {})
                       has_real = bool(old.get("isRealPower") and old.get("rxPower") is not None)
                       last_ts = str(old.get("powerUpdatedAt") or "")
-                      candidates.append((0 if not has_real else 1, last_ts, u))
+                      is_active_sub = bool(captured_subs.get(cid, {}).get("isActive", False))
+                      # Prioritize active subscribers without real power first, then oldest readings
+                      candidates.append((0 if not has_real else 1, 0 if is_active_sub else 1, last_ts, u))
 
-              candidates.sort(key=lambda x: (x[0], x[1]))
-              usernames_to_query = [x[2] for x in candidates[:MAX_POWER_CHECKS_PER_ACCOUNT]]
+              candidates.sort(key=lambda x: (x[0], x[1], x[2]))
+              usernames_to_query = [x[3] for x in candidates[:MAX_POWER_CHECKS_PER_ACCOUNT]]
 
-              print(f"⚡ [{acct['code']}] سحب البور الحقيقي بهدوء (تجنباً لـ 429) لدفعة {len(usernames_to_query)} مشترك...")
+              print(f"⚡ [{acct['code']}] سحب البور الحقيقي لدفعة {len(usernames_to_query)} مشترك...")
               ont_power_map = {}
               if usernames_to_query:
                   eval_res = page.evaluate(
                       """async ({ usernames, authHeader }) => {
                           const sleep = (ms) => new Promise(r => setTimeout(r, ms));
                           const out = {};
-                          const stats = { ok: 0, rateLimited: 0, otherErr: 0 };
+                          const codes = {};
+                          let sampleErr = '';
                           const headers = { 'Accept': 'application/json' };
                           if (authHeader) headers['Authorization'] = authHeader;
-                          let consecutive429 = 0;
 
                           for (let i = 0; i < usernames.length; i++) {
                               const u = usernames[i];
                               try {
-                                  let res = await fetch('/api/subscriptions/device/ont?username=' + encodeURIComponent(u), {
+                                  const res = await fetch('/api/subscriptions/device/ont?username=' + encodeURIComponent(u), {
                                       method: 'GET',
                                       headers,
                                       credentials: 'include'
                                   });
-                                  if (res.status === 429) {
-                                      stats.rateLimited++;
-                                      consecutive429++;
-                                      await sleep(3500);
-                                      res = await fetch('/api/subscriptions/device/ont?username=' + encodeURIComponent(u), {
-                                          method: 'GET',
-                                          headers,
-                                          credentials: 'include'
-                                      });
-                                      if (res.status === 429) {
-                                          stats.rateLimited++;
-                                          if (consecutive429 >= 5) break;
-                                          await sleep(5000);
-                                          continue;
-                                      }
-                                  }
+                                  const codeKey = String(res.status);
+                                  codes[codeKey] = (codes[codeKey] || 0) + 1;
                                   if (res.ok) {
-                                      consecutive429 = 0;
-                                      stats.ok++;
                                       out[u] = await res.json();
-                                  } else {
-                                      stats.otherErr++;
+                                  } else if (!sampleErr) {
+                                      try { sampleErr = codeKey + ': ' + (await res.text()).slice(0, 180); } catch(e) { sampleErr = codeKey; }
                                   }
+                                  if (res.status === 401 || res.status === 403) break;
                               } catch (e) {
-                                  stats.otherErr++;
+                                  codes['net_err'] = (codes['net_err'] || 0) + 1;
                               }
-                              await sleep(550);
+                              await sleep(300);
                           }
-                          return { out, stats };
+                          return { out, codes, sampleErr };
                       }""",
                       {"usernames": usernames_to_query, "authHeader": auth_token_holder["auth"]}
                   )
                   raw_results = (eval_res or {}).get("out") or {}
-                  stats = (eval_res or {}).get("stats") or {}
-                  print(f"📊 [{acct['code']}] إحصائية طلبات البور: نجح {stats.get('ok', 0)} | حد ضغط (429): {stats.get('rateLimited', 0)} | أخطاء أخرى: {stats.get('otherErr', 0)}")
+                  codes = (eval_res or {}).get("codes") or {}
+                  sample_err = (eval_res or {}).get("sampleErr") or ""
+                  print(f"📊 [{acct['code']}] أكواد استجابة البور: {json.dumps(codes)} {('| عينة خطأ: ' + sample_err) if sample_err else ''}")
                   for u, payload in raw_results.items():
                       rx_v, st_v = extract_power_and_status(payload)
                       if rx_v is not None or st_v:
                           ont_power_map[u] = {"rxPower": rx_v, "ontStatus": st_v, "powerUpdatedAt": now_iq_str}
+
+              page.remove_listener("request", on_request)
+              page.remove_listener("response", on_response)
               print(f"✅ [{acct['code']}] تم حفظ البور الحقيقي لـ {len(ont_power_map)} مشترك في هذه الدورة!")
 
               merged = []
               for cid in all_cids:
                   f_info = captured_fats.get(cid, {})
-                  s_info = captured_subs.get(cid, {})
-                  exp_iso = s_info.get("expiresIso", "")
-                  is_expired_by_time = bool(exp_iso and exp_iso[:19] <= now_utc_iso)
-                  is_act = False if is_expired_by_time else bool(s_info.get("isActive", False))
+                  s_info = captured_subs.get(cid)
+                  old = prev_map.get(cid, {})
+                  # If subscriber wasn't returned in captured_subs (e.g. pagination miss), preserve previous status instead of falsely marking expired!
+                  if s_info is None and old:
+                      is_act = bool(old.get("isActive", False))
+                      exp_iso = old.get("expiresIso", "")
+                      exp_short = old.get("expires", "")
+                      has_sess = bool(old.get("hasActiveSession", False)) if is_act else False
+                      ip_addr = old.get("ipAddress", "") if is_act else ""
+                      svc_type = old.get("serviceType", "Basic")
+                      sub_name = old.get("name") or f_info.get("name") or f"مشترك {cid}"
+                  else:
+                      s_info = s_info or {}
+                      exp_iso = s_info.get("expiresIso", "")
+                      exp_short = s_info.get("expires", "")
+                      is_expired_by_time = bool(exp_iso and exp_iso[:19] <= now_utc_iso)
+                      is_act = False if is_expired_by_time else bool(s_info.get("isActive", False))
+                      has_sess = bool(s_info.get("hasActiveSession", False)) if is_act else False
+                      ip_addr = s_info.get("ipAddress", "") if is_act else ""
+                      svc_type = s_info.get("serviceType", "Basic")
+                      sub_name = s_info.get("name") or f_info.get("name") or f"مشترك {cid}"
+
                   uname = cid_to_uname.get(cid, "")
                   pwr_info = ont_power_map.get(uname, {})
                   merged.append({
                       "account": acct["code"],
                       "subId": cid,
-                      "name": s_info.get("name") or f_info.get("name") or f"مشترك {cid}",
+                      "name": sub_name,
                       "fat": f_info.get("fat", ""),
                       "fatNumber": f_info.get("fatNumber"),
-                      "fdt": f_info.get("fdt") or s_info.get("zone") or "",
+                      "fdt": f_info.get("fdt") or (s_info.get("zone") if s_info else "") or "",
                       "sn": f_info.get("sn", ""),
                       "username": uname,
                       "status": "Active" if is_act else "Inactive",
                       "isActive": is_act,
-                      "hasActiveSession": bool(s_info.get("hasActiveSession", False)) if is_act else False,
-                      "expires": s_info.get("expires", ""),
+                      "hasActiveSession": has_sess,
+                      "expires": exp_short,
                       "expiresIso": exp_iso,
-                      "ipAddress": s_info.get("ipAddress", "") if is_act else "",
-                      "serviceType": s_info.get("serviceType", "Basic"),
+                      "ipAddress": ip_addr,
+                      "serviceType": svc_type,
                       "rxPower": pwr_info.get("rxPower"),
                       "ontStatus": pwr_info.get("ontStatus", ""),
                       "isRealPower": pwr_info.get("rxPower") is not None,
