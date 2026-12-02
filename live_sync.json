@@ -1,12 +1,12 @@
 {
-  "syncedAt": "2026-12-02 22:05",
+  "syncedAt": "2026-12-02 22:44",
   "syncMode": "FAT_NUMBER_AND_REAL_ONT_POWER",
   "totalCount": 978,
-  "activeCount": 790,
-  "expiredCount": 188,
-  "realPowerCount": 168,
-  "newlyActivatedCount": 78,
-  "newlyExpiredCount": 3,
+  "activeCount": 793,
+  "expiredCount": 185,
+  "realPowerCount": 188,
+  "newlyActivatedCount": 4,
+  "newlyExpiredCount": 1,
   "subscribers": [
     {
       "account": "alhil",
@@ -28,7 +28,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -189,7 +189,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -235,7 +235,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -511,7 +511,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -553,11 +553,11 @@
       "expiresIso": "2026-12-19T14:46:39.000Z",
       "ipAddress": "100.102.190.79",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "rxPower": -22.44,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -603,7 +603,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -649,7 +649,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -787,7 +787,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -804,7 +804,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-03",
       "expiresIso": "2026-12-03T04:47:20.000Z",
-      "ipAddress": "100.102.84.229",
+      "ipAddress": "100.102.99.148",
       "serviceType": "Basic",
       "rxPower": -18.47,
       "ontStatus": "Up",
@@ -822,19 +822,19 @@
       "fdt": "FDW177-2",
       "sn": "HWTC7A279FE3",
       "username": "FDW177-13-19AZ",
-      "status": "Inactive",
-      "isActive": false,
-      "hasActiveSession": false,
-      "expires": "2026-12-02",
-      "expiresIso": "2026-12-02T17:52:54.000Z",
-      "ipAddress": "",
+      "status": "Active",
+      "isActive": true,
+      "hasActiveSession": true,
+      "expires": "2027-01-01",
+      "expiresIso": "2027-01-01T19:09:45.000Z",
+      "ipAddress": "100.102.99.102",
       "serviceType": "Basic",
       "rxPower": -18.73,
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 20:46",
-      "newlyActivated": false,
-      "newlyExpired": true
+      "newlyActivated": true,
+      "newlyExpired": false
     },
     {
       "account": "alhil",
@@ -948,7 +948,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -971,7 +971,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -1059,11 +1059,11 @@
       "expiresIso": "2026-12-25T17:36:57.000Z",
       "ipAddress": "100.102.164.249",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "rxPower": -21.19,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -1247,7 +1247,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -1362,7 +1362,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 18:53",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -1385,7 +1385,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -1431,7 +1431,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -1454,7 +1454,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -1546,7 +1546,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 18:53",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -1638,7 +1638,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 09:57",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -1742,18 +1742,18 @@
       "fdt": "FDW178-3",
       "sn": "HWTC7A26E21E",
       "username": "FDW178-10-18DH",
-      "status": "Inactive",
-      "isActive": false,
-      "hasActiveSession": false,
-      "expires": "2026-12-02",
-      "expiresIso": "2026-12-02T16:55:36.000Z",
-      "ipAddress": "",
+      "status": "Active",
+      "isActive": true,
+      "hasActiveSession": true,
+      "expires": "2027-01-01",
+      "expiresIso": "2027-01-01T19:04:50.000Z",
+      "ipAddress": "100.102.99.143",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": false,
+      "newlyActivated": true,
       "newlyExpired": false
     },
     {
@@ -1908,13 +1908,13 @@
       "hasActiveSession": true,
       "expires": "2026-12-27",
       "expiresIso": "2026-12-27T13:30:47.000Z",
-      "ipAddress": "100.102.124.104",
+      "ipAddress": "100.102.97.102",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -1929,9 +1929,9 @@
       "status": "Active",
       "isActive": true,
       "hasActiveSession": true,
-      "expires": "2026-12-02",
-      "expiresIso": "2026-12-02T21:33:12.000Z",
-      "ipAddress": "100.102.164.207",
+      "expires": "2027-01-01",
+      "expiresIso": "2027-01-01T21:33:12.000Z",
+      "ipAddress": "100.102.98.171",
       "serviceType": "Basic",
       "rxPower": -19.7,
       "ontStatus": "Up",
@@ -2029,7 +2029,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -2052,7 +2052,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 14:44",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -2121,7 +2121,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -2351,7 +2351,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -2420,7 +2420,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -2443,7 +2443,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 18:53",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -2547,18 +2547,18 @@
       "fdt": "FDW177-2",
       "sn": "HWTC7A277E04",
       "username": "FDW177-21-77KR",
-      "status": "Inactive",
-      "isActive": false,
-      "hasActiveSession": false,
-      "expires": "2026-12-02",
-      "expiresIso": "2026-12-02T17:45:24.000Z",
-      "ipAddress": "",
+      "status": "Active",
+      "isActive": true,
+      "hasActiveSession": true,
+      "expires": "2027-01-01",
+      "expiresIso": "2027-01-01T19:11:45.000Z",
+      "ipAddress": "100.102.98.24",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": false,
+      "newlyActivated": true,
       "newlyExpired": false
     },
     {
@@ -2627,7 +2627,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -2759,13 +2759,13 @@
       "hasActiveSession": true,
       "expires": "2027-01-01",
       "expiresIso": "2027-01-01T17:55:54.000Z",
-      "ipAddress": "100.102.81.208",
+      "ipAddress": "100.102.99.61",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -2926,7 +2926,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -2949,7 +2949,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -2972,7 +2972,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 00:08",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -2995,7 +2995,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 12:23",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -3110,7 +3110,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -3409,7 +3409,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-01 21:17",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -3432,7 +3432,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 18:53",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -3501,7 +3501,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -3593,7 +3593,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -3639,7 +3639,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -3754,7 +3754,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -3801,7 +3801,7 @@
       "isRealPower": false,
       "powerUpdatedAt": "",
       "newlyActivated": false,
-      "newlyExpired": true
+      "newlyExpired": false
     },
     {
       "account": "alhil",
@@ -3881,19 +3881,19 @@
       "fdt": "FDW178-3",
       "sn": "HWTC413A3591",
       "username": "FDW178-14-19DH",
-      "status": "Inactive",
-      "isActive": false,
-      "hasActiveSession": false,
-      "expires": "2026-12-02",
-      "expiresIso": "2026-12-02T18:05:35.000Z",
-      "ipAddress": "",
+      "status": "Active",
+      "isActive": true,
+      "hasActiveSession": true,
+      "expires": "2027-01-01",
+      "expiresIso": "2027-01-01T19:34:48.000Z",
+      "ipAddress": "100.102.100.8",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": false,
-      "newlyExpired": true
+      "newlyActivated": true,
+      "newlyExpired": false
     },
     {
       "account": "alhil",
@@ -3984,7 +3984,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 01:47",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -4260,7 +4260,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -4283,7 +4283,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -4352,7 +4352,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 00:08",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -4398,7 +4398,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -4490,7 +4490,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -4559,7 +4559,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -4651,7 +4651,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 16:41",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -4835,7 +4835,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 22:01",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -4870,19 +4870,19 @@
       "fdt": "FDW177-2",
       "sn": "HWTC7A275B62",
       "username": "FDW177-13-113AZ",
-      "status": "Active",
-      "isActive": true,
-      "hasActiveSession": true,
+      "status": "Inactive",
+      "isActive": false,
+      "hasActiveSession": false,
       "expires": "2026-12-02",
       "expiresIso": "2026-12-02T19:40:26.000Z",
-      "ipAddress": "100.102.68.5",
+      "ipAddress": "",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
       "newlyActivated": false,
-      "newlyExpired": false
+      "newlyExpired": true
     },
     {
       "account": "alhil",
@@ -4950,7 +4950,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -5111,7 +5111,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -5180,7 +5180,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-01 21:17",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -5249,7 +5249,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 01:47",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -5295,7 +5295,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -5318,7 +5318,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 07:50",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -5479,7 +5479,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 09:57",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -5659,10 +5659,10 @@
       "expiresIso": "2026-12-14T09:29:24.000Z",
       "ipAddress": "100.102.232.145",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -20.22,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -5686,7 +5686,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 09:57",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -5755,7 +5755,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 18:53",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -5820,11 +5820,11 @@
       "expiresIso": "2027-01-03T17:21:15.000Z",
       "ipAddress": "100.102.148.31",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "rxPower": -18.35,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -5870,7 +5870,7 @@
       "ontStatus": "Down",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 07:50",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -6008,7 +6008,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -6307,7 +6307,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -6376,7 +6376,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 22:01",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -6514,7 +6514,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -6560,7 +6560,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 18:53",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -6583,7 +6583,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 00:08",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -6698,7 +6698,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -6744,7 +6744,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -6767,7 +6767,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 12:23",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -6813,7 +6813,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -6832,10 +6832,10 @@
       "expiresIso": "2026-12-03T05:26:43.000Z",
       "ipAddress": "100.102.165.186",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -23.1,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -6859,7 +6859,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -6951,7 +6951,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -7014,7 +7014,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-05",
       "expiresIso": "2026-12-05T15:28:13.000Z",
-      "ipAddress": "100.102.81.153",
+      "ipAddress": "100.102.99.87",
       "serviceType": "Basic",
       "rxPower": -21.87,
       "ontStatus": "Up",
@@ -7066,7 +7066,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -7089,7 +7089,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -7152,7 +7152,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-06",
       "expiresIso": "2026-12-06T19:52:14.000Z",
-      "ipAddress": "100.102.84.220",
+      "ipAddress": "100.102.99.105",
       "serviceType": "Basic",
       "rxPower": -20.7,
       "ontStatus": "Up",
@@ -7204,7 +7204,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -7319,7 +7319,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -7388,7 +7388,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -7411,7 +7411,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -7434,7 +7434,7 @@
       "ontStatus": "",
       "isRealPower": false,
       "powerUpdatedAt": "",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -7503,7 +7503,7 @@
       "ontStatus": "Up",
       "isRealPower": true,
       "powerUpdatedAt": "2026-12-02 16:41",
-      "newlyActivated": true,
+      "newlyActivated": false,
       "newlyExpired": false
     },
     {
@@ -7545,10 +7545,10 @@
       "expiresIso": "2026-12-06T19:05:52.000Z",
       "ipAddress": "100.102.218.10",
       "serviceType": "Basic",
-      "rxPower": -16.9,
+      "rxPower": -16.94,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 16:43",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -7568,10 +7568,10 @@
       "expiresIso": "2026-12-03T17:57:24.000Z",
       "ipAddress": "100.102.241.163",
       "serviceType": "Basic",
-      "rxPower": -20.04,
+      "rxPower": -20.08,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 18:56",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -7658,12 +7658,12 @@
       "hasActiveSession": true,
       "expires": "2026-12-31",
       "expiresIso": "2026-12-31T11:41:37.000Z",
-      "ipAddress": "100.102.81.160",
+      "ipAddress": "100.102.99.109",
       "serviceType": "Basic",
       "rxPower": -18.15,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 18:56",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -7778,7 +7778,7 @@
       "rxPower": -17.72,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 16:43",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -7867,10 +7867,10 @@
       "expiresIso": "2026-12-25T11:50:01.000Z",
       "ipAddress": "100.102.20.34",
       "serviceType": "Basic",
-      "rxPower": -22.0,
+      "rxPower": -21.74,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 16:43",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -7890,10 +7890,10 @@
       "expiresIso": "2026-12-18T12:35:38.000Z",
       "ipAddress": "100.102.85.43",
       "serviceType": "Basic",
-      "rxPower": -27.21,
+      "rxPower": -26.77,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 18:56",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -7939,7 +7939,7 @@
       "rxPower": -32.21,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 18:56",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -8054,7 +8054,7 @@
       "rxPower": -18.44,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 18:56",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -8072,7 +8072,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-07",
       "expiresIso": "2026-12-07T18:30:22.000Z",
-      "ipAddress": "100.102.71.224",
+      "ipAddress": "100.102.99.255",
       "serviceType": "Basic",
       "rxPower": -20.55,
       "ontStatus": "Up",
@@ -8146,7 +8146,7 @@
       "rxPower": -21.13,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 20:48",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -8169,7 +8169,7 @@
       "rxPower": -40.0,
       "ontStatus": "Down",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 20:48",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -8261,7 +8261,7 @@
       "rxPower": -40.0,
       "ontStatus": "Down",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 20:48",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -8350,10 +8350,10 @@
       "expiresIso": "2026-12-04T15:48:18.000Z",
       "ipAddress": "100.102.202.63",
       "serviceType": "Basic",
-      "rxPower": -16.96,
+      "rxPower": -17.03,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 20:48",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -8488,10 +8488,10 @@
       "expiresIso": "2026-12-05T07:14:09.000Z",
       "ipAddress": "100.102.202.18",
       "serviceType": "Basic",
-      "rxPower": -18.6,
+      "rxPower": -18.24,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 18:56",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -8511,10 +8511,10 @@
       "expiresIso": "2026-12-27T16:44:40.000Z",
       "ipAddress": "100.102.96.138",
       "serviceType": "Basic",
-      "rxPower": -16.75,
+      "rxPower": -16.79,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 20:48",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -8626,10 +8626,10 @@
       "expiresIso": "2026-12-07T14:16:45.000Z",
       "ipAddress": "100.102.78.149",
       "serviceType": "Basic",
-      "rxPower": -19.79,
+      "rxPower": -20.36,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 18:56",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -8649,10 +8649,10 @@
       "expiresIso": "2026-12-07T18:01:17.000Z",
       "ipAddress": "100.102.85.226",
       "serviceType": "Basic",
-      "rxPower": -18.5,
+      "rxPower": -18.47,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 18:56",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -8833,10 +8833,10 @@
       "expiresIso": "2026-12-06T18:50:05.000Z",
       "ipAddress": "100.102.72.50",
       "serviceType": "Basic",
-      "rxPower": -15.6,
+      "rxPower": -15.56,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 20:48",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -9040,10 +9040,10 @@
       "expiresIso": "2026-12-05T15:11:41.000Z",
       "ipAddress": "100.102.73.176",
       "serviceType": "Basic",
-      "rxPower": -20.5,
+      "rxPower": -20.45,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 16:43",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -9063,10 +9063,10 @@
       "expiresIso": "2026-12-19T17:08:49.000Z",
       "ipAddress": "100.102.139.30",
       "serviceType": "Basic",
-      "rxPower": -17.87,
+      "rxPower": -17.93,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 18:56",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -9132,10 +9132,10 @@
       "expiresIso": "2026-12-14T19:10:04.000Z",
       "ipAddress": "100.102.85.2",
       "serviceType": "Basic",
-      "rxPower": -19.13,
+      "rxPower": -19.1,
       "ontStatus": "Up",
       "isRealPower": true,
-      "powerUpdatedAt": "2026-12-02 18:56",
+      "powerUpdatedAt": "2026-12-02 22:42",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -9636,7 +9636,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-29",
       "expiresIso": "2026-12-29T18:59:06.000Z",
-      "ipAddress": "100.102.84.183",
+      "ipAddress": "100.102.99.101",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -9935,7 +9935,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-15",
       "expiresIso": "2026-12-15T14:33:52.000Z",
-      "ipAddress": "100.102.88.140",
+      "ipAddress": "100.102.99.166",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -10165,7 +10165,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-04",
       "expiresIso": "2026-12-04T22:31:16.000Z",
-      "ipAddress": "100.102.83.60",
+      "ipAddress": "100.102.98.249",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -10786,7 +10786,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-17",
       "expiresIso": "2026-12-17T18:32:33.000Z",
-      "ipAddress": "100.102.84.128",
+      "ipAddress": "100.102.98.252",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -11637,7 +11637,7 @@
       "hasActiveSession": true,
       "expires": "2027-01-01",
       "expiresIso": "2027-01-01T17:51:21.000Z",
-      "ipAddress": "100.102.73.144",
+      "ipAddress": "100.102.98.230",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -11729,7 +11729,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-04",
       "expiresIso": "2026-12-04T10:21:01.000Z",
-      "ipAddress": "100.102.81.161",
+      "ipAddress": "100.102.99.104",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -11982,7 +11982,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-12",
       "expiresIso": "2026-12-12T20:40:16.000Z",
-      "ipAddress": "100.102.67.96",
+      "ipAddress": "100.102.98.245",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -12028,7 +12028,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-07",
       "expiresIso": "2026-12-07T21:09:28.000Z",
-      "ipAddress": "100.102.67.221",
+      "ipAddress": "100.102.99.93",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -12048,10 +12048,10 @@
       "username": "FDW177-45-1AZ",
       "status": "Active",
       "isActive": true,
-      "hasActiveSession": true,
+      "hasActiveSession": false,
       "expires": "2026-12-10",
       "expiresIso": "2026-12-10T17:48:56.000Z",
-      "ipAddress": "100.102.234.137",
+      "ipAddress": "",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -12097,7 +12097,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-30",
       "expiresIso": "2026-12-30T09:11:16.000Z",
-      "ipAddress": "100.102.81.159",
+      "ipAddress": "100.102.99.107",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -12396,7 +12396,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-20",
       "expiresIso": "2026-12-20T20:11:02.000Z",
-      "ipAddress": "100.102.166.182",
+      "ipAddress": "100.102.99.46",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -12488,7 +12488,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-07",
       "expiresIso": "2026-12-07T14:21:00.000Z",
-      "ipAddress": "100.102.68.119",
+      "ipAddress": "100.102.99.0",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -12948,7 +12948,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-04",
       "expiresIso": "2026-12-04T13:10:46.000Z",
-      "ipAddress": "100.102.65.155",
+      "ipAddress": "100.102.99.106",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -13178,7 +13178,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-17",
       "expiresIso": "2026-12-17T16:20:50.000Z",
-      "ipAddress": "100.102.68.102",
+      "ipAddress": "100.102.99.15",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -13203,10 +13203,10 @@
       "expiresIso": "2027-01-03T17:43:02.000Z",
       "ipAddress": "100.102.170.254",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -21.36,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -13362,7 +13362,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-28",
       "expiresIso": "2026-12-28T20:43:47.000Z",
-      "ipAddress": "100.102.84.187",
+      "ipAddress": "100.102.99.141",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -13387,10 +13387,10 @@
       "expiresIso": "2026-12-05T18:38:04.000Z",
       "ipAddress": "100.102.164.117",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -20.81,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -13937,7 +13937,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-05",
       "expiresIso": "2026-12-05T18:57:18.000Z",
-      "ipAddress": "100.102.68.47",
+      "ipAddress": "100.102.99.82",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -14098,7 +14098,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-12",
       "expiresIso": "2026-12-12T18:09:17.000Z",
-      "ipAddress": "100.102.88.170",
+      "ipAddress": "100.102.99.124",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -14121,7 +14121,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-07",
       "expiresIso": "2026-12-07T18:37:12.000Z",
-      "ipAddress": "100.102.84.193",
+      "ipAddress": "100.102.99.123",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -14144,7 +14144,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-20",
       "expiresIso": "2026-12-20T12:17:17.000Z",
-      "ipAddress": "100.102.81.158",
+      "ipAddress": "100.102.99.115",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -14744,10 +14744,10 @@
       "expiresIso": "2026-12-08T20:37:23.000Z",
       "ipAddress": "100.102.40.173",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -20.75,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -15756,10 +15756,10 @@
       "expiresIso": "2026-12-28T15:29:41.000Z",
       "ipAddress": "100.102.164.171",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -18.66,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -15981,10 +15981,10 @@
       "username": "FDW178-35-104KR",
       "status": "Active",
       "isActive": true,
-      "hasActiveSession": true,
+      "hasActiveSession": false,
       "expires": "2026-12-14",
       "expiresIso": "2026-12-14T14:46:54.000Z",
-      "ipAddress": "100.102.234.84",
+      "ipAddress": "",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -16191,7 +16191,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-29",
       "expiresIso": "2026-12-29T17:07:53.000Z",
-      "ipAddress": "100.102.84.163",
+      "ipAddress": "100.102.99.103",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -16306,7 +16306,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-04",
       "expiresIso": "2026-12-04T17:55:15.000Z",
-      "ipAddress": "100.102.85.9",
+      "ipAddress": "100.102.99.169",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -16377,10 +16377,10 @@
       "expiresIso": "2026-12-30T13:25:06.000Z",
       "ipAddress": "100.102.71.38",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -16.92,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -16676,10 +16676,10 @@
       "expiresIso": "2026-12-04T11:02:25.000Z",
       "ipAddress": "100.102.239.117",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -21.55,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -16791,10 +16791,10 @@
       "expiresIso": "2026-12-12T14:52:49.000Z",
       "ipAddress": "100.102.202.37",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -17.64,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -16996,7 +16996,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-07",
       "expiresIso": "2026-12-07T07:58:58.000Z",
-      "ipAddress": "100.102.67.88",
+      "ipAddress": "100.102.99.117",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -17387,7 +17387,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-16",
       "expiresIso": "2026-12-16T20:43:19.000Z",
-      "ipAddress": "100.102.81.164",
+      "ipAddress": "100.102.99.91",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -17504,10 +17504,10 @@
       "expiresIso": "2026-12-25T15:00:54.000Z",
       "ipAddress": "100.102.55.7",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -21.48,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -17847,7 +17847,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-10",
       "expiresIso": "2026-12-10T15:39:01.000Z",
-      "ipAddress": "100.102.84.205",
+      "ipAddress": "100.102.99.128",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -18054,12 +18054,12 @@
       "hasActiveSession": true,
       "expires": "2026-12-17",
       "expiresIso": "2026-12-17T13:09:32.000Z",
-      "ipAddress": "100.102.235.81",
+      "ipAddress": "100.102.99.194",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -18.47,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -18307,7 +18307,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-25",
       "expiresIso": "2026-12-25T13:37:03.000Z",
-      "ipAddress": "100.102.65.57",
+      "ipAddress": "100.102.99.118",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -18560,7 +18560,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-04",
       "expiresIso": "2026-12-04T13:05:46.000Z",
-      "ipAddress": "100.102.84.186",
+      "ipAddress": "100.102.99.92",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -19114,10 +19114,10 @@
       "expiresIso": "2026-12-06T12:10:01.000Z",
       "ipAddress": "100.102.155.196",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -19.83,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -19388,7 +19388,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-12",
       "expiresIso": "2026-12-12T20:50:47.000Z",
-      "ipAddress": "100.102.66.16",
+      "ipAddress": "100.102.99.114",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -19526,7 +19526,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-08",
       "expiresIso": "2026-12-08T20:05:25.000Z",
-      "ipAddress": "100.102.81.163",
+      "ipAddress": "100.102.99.121",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -19804,10 +19804,10 @@
       "expiresIso": "2026-12-17T19:24:54.000Z",
       "ipAddress": "100.102.43.59",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -21.36,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -19894,7 +19894,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-17",
       "expiresIso": "2026-12-17T20:59:18.000Z",
-      "ipAddress": "100.102.84.200",
+      "ipAddress": "100.102.99.155",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -19965,10 +19965,10 @@
       "expiresIso": "2026-12-28T21:23:51.000Z",
       "ipAddress": "100.102.27.42",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -18.01,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -20239,7 +20239,7 @@
       "hasActiveSession": true,
       "expires": "2027-01-01",
       "expiresIso": "2027-01-01T19:18:17.000Z",
-      "ipAddress": "100.102.84.199",
+      "ipAddress": "100.102.99.153",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -20448,10 +20448,10 @@
       "expiresIso": "2026-12-06T12:50:58.000Z",
       "ipAddress": "100.102.232.173",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -20.0,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -21090,7 +21090,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-11",
       "expiresIso": "2026-12-11T18:44:47.000Z",
-      "ipAddress": "100.102.78.162",
+      "ipAddress": "100.102.99.96",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -21506,10 +21506,10 @@
       "expiresIso": "2026-12-07T12:56:08.000Z",
       "ipAddress": "100.102.164.13",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -21.48,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -21731,10 +21731,10 @@
       "username": "FDW176-24-01MH",
       "status": "Active",
       "isActive": true,
-      "hasActiveSession": true,
+      "hasActiveSession": false,
       "expires": "2026-12-16",
       "expiresIso": "2026-12-16T15:19:25.000Z",
-      "ipAddress": "100.102.201.120",
+      "ipAddress": "",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
@@ -21780,12 +21780,12 @@
       "hasActiveSession": true,
       "expires": "2026-12-10",
       "expiresIso": "2026-12-10T09:43:16.000Z",
-      "ipAddress": "100.102.65.111",
+      "ipAddress": "100.102.99.111",
       "serviceType": "Basic",
-      "rxPower": null,
-      "ontStatus": "",
-      "isRealPower": false,
-      "powerUpdatedAt": "",
+      "rxPower": -21.3,
+      "ontStatus": "Up",
+      "isRealPower": true,
+      "powerUpdatedAt": "2026-12-02 22:40",
       "newlyActivated": false,
       "newlyExpired": false
     },
@@ -22309,7 +22309,7 @@
       "hasActiveSession": true,
       "expires": "2026-12-12",
       "expiresIso": "2026-12-12T16:53:39.000Z",
-      "ipAddress": "100.102.84.174",
+      "ipAddress": "100.102.99.84",
       "serviceType": "Basic",
       "rxPower": null,
       "ontStatus": "",
