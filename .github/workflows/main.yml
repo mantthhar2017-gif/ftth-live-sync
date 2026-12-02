@@ -42,7 +42,9 @@ jobs:
           IQ_TZ = timezone(timedelta(hours=3))
           TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
           TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "204598344").strip()
-          MAX_POWER_CHECKS_PER_ACCOUNT = 180
+          # Verified server limit on /api/subscriptions/device/ont: strictly 10 requests per minute per account!
+          ONT_BATCH_SIZE = 10
+          ONT_ROUNDS_PER_ACCOUNT = 2  # 2 rounds x 10 = 20 clean readings per account per 10-min cycle (0 net_err)
 
           ACCOUNTS = []
           if os.environ.get("FTTH_ALHIL_USER") and os.environ.get("FTTH_ALHIL_PASS"):
@@ -123,7 +125,6 @@ jobs:
                   try:
                       if "admin.ftth.iq/api/" in req.url:
                           auth = req.headers.get("authorization") or req.headers.get("Authorization")
-                          # ALWAYS keep the freshest refreshed JWT Bearer token!
                           if auth:
                               auth_token_holder["auth"] = auth
                   except Exception:
@@ -187,67 +188,73 @@ jobs:
               page.on("response", on_response)
               login_ftth(page, acct)
 
-              # PHASE 1: Pull live Active/Expired status & sessions from /subscriptions FIRST (while token is brand new!)
+              # PHASE 1: Pull live Active/Expired status & sessions from /subscriptions (1300ms wait for reliable full capture)
               print(f"📡 [{acct['code']}] سحب حالات الشغال والطافي من صفحة الاشتراكات...")
               page.goto("https://admin.ftth.iq/subscriptions", wait_until="networkidle", timeout=60000)
-              page.wait_for_timeout(2000)
-              for _ in range(140):
+              page.wait_for_timeout(2500)
+              for _ in range(130):
                   next_btn = page.locator("button.mat-paginator-navigation-next, [aria-label*='Next'], [aria-label*='التالي']").first
                   if next_btn.count() == 0 or next_btn.is_disabled():
                       break
                   next_btn.click()
-                  page.wait_for_timeout(850)
+                  page.wait_for_timeout(1300)
               print(f"✅ [{acct['code']}] تم سحب حالة الاشتراك لـ {len(captured_subs)} مشترك.")
 
               # PHASE 2: Pull official FAT numbers from /customers
               print(f"📡 [{acct['code']}] سحب أرقام الفات (FAT) من صفحة المشتركين...")
               page.goto("https://admin.ftth.iq/customers", wait_until="networkidle", timeout=60000)
-              page.wait_for_timeout(2000)
-              for _ in range(140):
+              page.wait_for_timeout(2500)
+              for _ in range(130):
                   next_btn = page.locator("button.mat-paginator-navigation-next, [aria-label*='Next'], [aria-label*='التالي']").first
                   if next_btn.count() == 0 or next_btn.is_disabled():
                       break
                   next_btn.click()
-                  page.wait_for_timeout(850)
+                  page.wait_for_timeout(1300)
               print(f"✅ [{acct['code']}] تم سحب رقم الفات الرسمي لـ {len(captured_fats)} مشترك.")
 
-              # Refresh dashboard briefly before Phase 3 so Angular refreshes the JWT token!
-              page.goto("https://admin.ftth.iq/dashboard", wait_until="networkidle", timeout=60000)
-              page.wait_for_timeout(1500)
-
-              # PHASE 3: Fetch real optical power using the freshest JWT token (auto-retrying on 401!)
+              # PHASE 3: Respect admin.ftth.iq's exact 10 req/min ONT limit (2 clean rounds of 10 with 65s cooldown)
               now_utc_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
               now_iq_str = datetime.now(IQ_TZ).strftime("%Y-%m-%d %H:%M")
-              all_cids = list(set(captured_fats.keys()) | set(captured_subs.keys()))
+              acct_prev_cids = [k for k, v in prev_map.items() if v.get("account") == acct["code"]]
+              all_cids = list(set(captured_fats.keys()) | set(captured_subs.keys()) | set(acct_prev_cids))
 
               candidates = []
               cid_to_uname = {}
               for cid in all_cids:
-                  u = (captured_subs.get(cid, {}).get("username") or captured_fats.get(cid, {}).get("username") or "").strip()
+                  u = (
+                      captured_subs.get(cid, {}).get("username")
+                      or captured_fats.get(cid, {}).get("username")
+                      or prev_map.get(cid, {}).get("username")
+                      or ""
+                  ).strip()
                   if u:
                       cid_to_uname[cid] = u
                       old = prev_map.get(cid, {})
                       has_real = bool(old.get("isRealPower") and old.get("rxPower") is not None)
                       last_ts = str(old.get("powerUpdatedAt") or "")
-                      is_active_sub = bool(captured_subs.get(cid, {}).get("isActive", False))
-                      # Prioritize active subscribers without real power first, then oldest readings
+                      is_active_sub = bool((captured_subs.get(cid) or old).get("isActive", False))
                       candidates.append((0 if not has_real else 1, 0 if is_active_sub else 1, last_ts, u))
 
               candidates.sort(key=lambda x: (x[0], x[1], x[2]))
-              usernames_to_query = [x[3] for x in candidates[:MAX_POWER_CHECKS_PER_ACCOUNT]]
+              total_to_fetch = min(len(candidates), ONT_BATCH_SIZE * ONT_ROUNDS_PER_ACCOUNT)
+              usernames_to_query = [x[3] for x in candidates[:total_to_fetch]]
 
-              print(f"⚡ [{acct['code']}] سحب البور الحقيقي لدفعة {len(usernames_to_query)} مشترك...")
               ont_power_map = {}
-              if usernames_to_query:
+              total_codes = {}
+              for round_idx in range(ONT_ROUNDS_PER_ACCOUNT):
+                  chunk = usernames_to_query[round_idx * ONT_BATCH_SIZE : (round_idx + 1) * ONT_BATCH_SIZE]
+                  if not chunk:
+                      break
+                  if round_idx > 0:
+                      print(f"⏳ [{acct['code']}] انتظار 65 ثانية لإعادة تصفير حد الـ 10 طلبات/دقيقة في المشروع الوطني...")
+                      page.wait_for_timeout(65000)
                   eval_res = page.evaluate(
                       """async ({ usernames, authHeader }) => {
                           const sleep = (ms) => new Promise(r => setTimeout(r, ms));
                           const out = {};
                           const codes = {};
-                          let sampleErr = '';
                           const headers = { 'Accept': 'application/json' };
                           if (authHeader) headers['Authorization'] = authHeader;
-
                           for (let i = 0; i < usernames.length; i++) {
                               const u = usernames[i];
                               try {
@@ -256,27 +263,23 @@ jobs:
                                       headers,
                                       credentials: 'include'
                                   });
-                                  const codeKey = String(res.status);
-                                  codes[codeKey] = (codes[codeKey] || 0) + 1;
-                                  if (res.ok) {
-                                      out[u] = await res.json();
-                                  } else if (!sampleErr) {
-                                      try { sampleErr = codeKey + ': ' + (await res.text()).slice(0, 180); } catch(e) { sampleErr = codeKey; }
-                                  }
-                                  if (res.status === 401 || res.status === 403) break;
+                                  const ck = String(res.status);
+                                  codes[ck] = (codes[ck] || 0) + 1;
+                                  if (res.ok) out[u] = await res.json();
                               } catch (e) {
                                   codes['net_err'] = (codes['net_err'] || 0) + 1;
+                                  break;
                               }
-                              await sleep(300);
+                              await sleep(800);
                           }
-                          return { out, codes, sampleErr };
+                          return { out, codes };
                       }""",
-                      {"usernames": usernames_to_query, "authHeader": auth_token_holder["auth"]}
+                      {"usernames": chunk, "authHeader": auth_token_holder["auth"]}
                   )
                   raw_results = (eval_res or {}).get("out") or {}
                   codes = (eval_res or {}).get("codes") or {}
-                  sample_err = (eval_res or {}).get("sampleErr") or ""
-                  print(f"📊 [{acct['code']}] أكواد استجابة البور: {json.dumps(codes)} {('| عينة خطأ: ' + sample_err) if sample_err else ''}")
+                  for k, v in codes.items():
+                      total_codes[k] = total_codes.get(k, 0) + v
                   for u, payload in raw_results.items():
                       rx_v, st_v = extract_power_and_status(payload)
                       if rx_v is not None or st_v:
@@ -284,18 +287,19 @@ jobs:
 
               page.remove_listener("request", on_request)
               page.remove_listener("response", on_response)
-              print(f"✅ [{acct['code']}] تم حفظ البور الحقيقي لـ {len(ont_power_map)} مشترك في هذه الدورة!")
+              print(f"📊 [{acct['code']}] أكواد البور: {json.dumps(total_codes)} | ✅ تم حفظ {len(ont_power_map)} قراءة بور حقيقية!")
 
               merged = []
               for cid in all_cids:
                   f_info = captured_fats.get(cid, {})
                   s_info = captured_subs.get(cid)
                   old = prev_map.get(cid, {})
-                  # If subscriber wasn't returned in captured_subs (e.g. pagination miss), preserve previous status instead of falsely marking expired!
                   if s_info is None and old:
                       is_act = bool(old.get("isActive", False))
                       exp_iso = old.get("expiresIso", "")
                       exp_short = old.get("expires", "")
+                      if exp_iso and exp_iso[:19] <= now_utc_iso:
+                          is_act = False
                       has_sess = bool(old.get("hasActiveSession", False)) if is_act else False
                       ip_addr = old.get("ipAddress", "") if is_act else ""
                       svc_type = old.get("serviceType", "Basic")
@@ -317,10 +321,10 @@ jobs:
                       "account": acct["code"],
                       "subId": cid,
                       "name": sub_name,
-                      "fat": f_info.get("fat", ""),
-                      "fatNumber": f_info.get("fatNumber"),
-                      "fdt": f_info.get("fdt") or (s_info.get("zone") if s_info else "") or "",
-                      "sn": f_info.get("sn", ""),
+                      "fat": f_info.get("fat") or old.get("fat") or "",
+                      "fatNumber": f_info.get("fatNumber") or old.get("fatNumber"),
+                      "fdt": f_info.get("fdt") or (s_info.get("zone") if s_info else "") or old.get("fdt") or "",
+                      "sn": f_info.get("sn") or old.get("sn") or "",
                       "username": uname,
                       "status": "Active" if is_act else "Inactive",
                       "isActive": is_act,
@@ -329,10 +333,10 @@ jobs:
                       "expiresIso": exp_iso,
                       "ipAddress": ip_addr,
                       "serviceType": svc_type,
-                      "rxPower": pwr_info.get("rxPower"),
-                      "ontStatus": pwr_info.get("ontStatus", ""),
-                      "isRealPower": pwr_info.get("rxPower") is not None,
-                      "powerUpdatedAt": pwr_info.get("powerUpdatedAt", ""),
+                      "rxPower": pwr_info.get("rxPower") if pwr_info.get("rxPower") is not None else old.get("rxPower"),
+                      "ontStatus": pwr_info.get("ontStatus") or old.get("ontStatus") or "",
+                      "isRealPower": (pwr_info.get("rxPower") is not None) or bool(old.get("isRealPower", False)),
+                      "powerUpdatedAt": pwr_info.get("powerUpdatedAt") or old.get("powerUpdatedAt") or "",
                   })
               return merged
 
@@ -353,7 +357,7 @@ jobs:
                   except Exception:
                       pass
 
-              all_subs = []
+              merged_by_id = dict(prev_map)
               with sync_playwright() as p:
                   browser = p.chromium.launch(headless=True)
                   for acct in ACCOUNTS:
@@ -361,13 +365,15 @@ jobs:
                       page = context.new_page()
                       try:
                           subs = fetch_account_data_by_fat(page, acct, prev_map)
-                          all_subs.extend(subs)
+                          for s in subs:
+                              merged_by_id[s["subId"]] = s
                       except Exception as e:
                           print(f"⚠️ خطأ في حساب {acct['code']}: {e}")
                       finally:
                           context.close()
                   browser.close()
 
+              all_subs = list(merged_by_id.values())
               if not all_subs:
                   print("⚠️ لم يتم سحب أي مشتركين في هذه الدورة.")
                   return
@@ -377,18 +383,6 @@ jobs:
               for s in all_subs:
                   sid = str(s.get("subId") or "").strip()
                   old = prev_map.get(sid)
-                  if not s.get("fat") and old and old.get("fat"):
-                      s["fat"] = old["fat"]
-                      s["fatNumber"] = old.get("fatNumber")
-                  if not s.get("fdt") and old and old.get("fdt"):
-                      s["fdt"] = old["fdt"]
-                  if not s.get("sn") and old and old.get("sn"):
-                      s["sn"] = old["sn"]
-                  if s.get("rxPower") is None and old and old.get("rxPower") is not None:
-                      s["rxPower"] = old["rxPower"]
-                      s["ontStatus"] = old.get("ontStatus", "")
-                      s["isRealPower"] = bool(old.get("isRealPower", False))
-                      s["powerUpdatedAt"] = old.get("powerUpdatedAt", "")
                   s["newlyActivated"] = False
                   s["newlyExpired"] = False
                   if old:
@@ -415,7 +409,7 @@ jobs:
               with open("live_sync.json", "w", encoding="utf-8") as f:
                   json.dump(out, f, ensure_ascii=False, indent=2)
 
-              print(f"🎉 اكتملت المزامنة المباشرة ({now_iq}): {out['activeCount']} شغال | {out['expiredCount']} منتهي/طافي | ⚡ {real_pwr_cnt} إجمالي قراءات البور الحقيقية!")
+              print(f"🎉 اكتملت المزامنة المباشرة ({now_iq}): {out['totalCount']} مشترك ({out['activeCount']} شغال | {out['expiredCount']} منتهي/طافي) | ⚡ {real_pwr_cnt} إجمالي قراءات البور الحقيقية!")
 
               if newly_activated or newly_expired:
                   lines = [f"📡 <b>تحديث تلقائي بالبور الحقيقي — رادار FTTH IQ ({now_iq})</b>"]
