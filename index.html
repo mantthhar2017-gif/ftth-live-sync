@@ -3279,9 +3279,6 @@
                 <button type="button" onclick="openCabinetCleanupModal('${pole.id}')" class="px-3 py-1.5 rounded-full text-xs font-black bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm transition flex items-center gap-1" title="تصفية الكابينة ومعرفة البورتات الميتة والكيبلات بدون بور لفصلها">
                   <span>🧹 تصفية الكابينة</span>
                 </button>
-                <button type="button" onclick="copySingleFatPowerScript('${pole.id}')" class="px-3 py-1.5 rounded-full text-xs font-black bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 transition flex items-center gap-1" title="نسخ كود سحب البور الحقيقي المباشر لهذا الفات من صفحة الوكيل خلال 5 ثواني">
-                  <span>⚡ بور حقيقي للفات</span>
-                </button>
                 ${hasPerm('editSubscribers') ? `<button type="button" onclick="openSubscriberModalForPort('${pole.id}', ${st.totalSubs + 1 <= pole.capacity ? st.totalSubs + 1 : 1})" class="px-3 py-1.5 rounded-full text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">+ ربط مشترك</button>` : ''}
                 <button type="button" onclick="filterTableByPole('${pole.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition">الجدول</button>
                 ${hasPerm('editPoles') ? `<button type="button" onclick="openPoleModal('${pole.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition">تعديل العمود</button>` : ''}
@@ -5973,7 +5970,7 @@ ${siteUrl}
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <a href="https://admin.ftth.iq/customer-details/${sub.subId}/details/view" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-bold text-[10px]">فحص بالصفحة</a>
+              
               ${showRemoveBtn ? `<button type="button" onclick="disconnectAndCleanSubPort('${sub.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-[10px]">✂️ فصل وتصفية</button>` : ''}
             </div>
           </div>
@@ -6025,19 +6022,12 @@ ${siteUrl}
           </div>
         </div>
 
-        <!-- Instant Real Power Puller for THIS Cabinet -->
-        <div class="p-3.5 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 space-y-2 text-xs">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="font-black text-cyan-300">⚡ فحص البور الحقيقي المباشر لبورتات ${fatLbl} الآن:</span>
-              <p class="text-[11px] text-slate-300 mt-0.5">انسخ الكود والصقه بـ Console صفحة الوكيل (يأخذ 5 ثواني)، ثم الصق النتيجة هنا لفرز البورتات الي بدون بور تلقائياً.</p>
-            </div>
-            <button type="button" onclick="copySingleFatPowerScript('${pole.id}')" class="px-3.5 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs shrink-0">⚡ نسخ كود سحب البور لـ ${fatLbl}</button>
+        <!-- 1-Click In-App Live Sync Bar (كل الشغل داخل التطبيق بدون أي فتح لصفحة الوكيل) -->
+        <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="text-slate-200 font-bold">
+            <span>📡 قراءات البور الحقيقي تتحدث تلقائياً داخل التطبيق من المزامنة السحابية 24/7</span>
           </div>
-          <div class="flex gap-2">
-            <input id="cleanup-power-paste-input" type="text" placeholder="الصق نتيجة JSON للبور الحقيقي هنا واضغط تطبيق..." class="flex-1 rounded-xl px-3 py-2 font-mono text-[11px] text-white outline-none" style="background: rgba(0,0,0,0.45); border: 1px solid rgba(34,211,238,0.3);" />
-            <button type="button" onclick="applyPastedFatPowerJSON()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shrink-0">تطبيق البور</button>
-          </div>
+          <button type="button" onclick="triggerCloudSyncNow(true).then(() => renderCabinetCleanupModal())" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shrink-0">🔄 تحديث البور الآن</button>
         </div>
 
         <!-- SECTION 1: DEAD / NO-POWER / GHOST CABLES TO REMOVE -->
@@ -6054,7 +6044,7 @@ ${siteUrl}
               <button type="button" onclick="adjustGhostCableRemoved('${pole.id}')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-[11px] shrink-0">✅ تم فصل كيبل مجهول (-1)</button>
             </div>
           ` : ''}
-          ${deadSubs.length ? deadSubs.map(s => renderMiniRow(s, '<span class="px-2 py-0.5 rounded bg-rose-500/25 text-rose-200 text-[10px] font-black">بدون بور / ميت</span>', true)).join('') : (ghostCables === 0 ? '<div class="p-3 rounded-xl bg-white/5 text-xs text-slate-400 font-bold">لا توجد بورتات ميتة أو بدون بور مسجلة حالياً — اضغط «نسخ كود سحب البور» لفحص البور الحي الآن.</div>' : '')}
+          ${deadSubs.length ? deadSubs.map(s => renderMiniRow(s, '<span class="px-2 py-0.5 rounded bg-rose-500/25 text-rose-200 text-[10px] font-black">بدون بور / ميت</span>', true)).join('') : (ghostCables === 0 ? '<div class="p-3 rounded-xl bg-white/5 text-xs text-slate-400 font-bold">لا توجد بورتات ميتة أو بدون بور مسجلة في هذا الفات حالياً.</div>' : '')}
         </div>
 
         <!-- SECTION 2: EXPIRED BUT STILL WIRED -->
