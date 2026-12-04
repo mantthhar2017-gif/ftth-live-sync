@@ -1429,6 +1429,29 @@
     </div>
   </div>
 
+  <!-- MODAL: CABINET / FAT BOX CLEANUP & REAL POWER AUDIT (تصفية الكابينة وإزالة البورتات بدون بور) -->
+  <div id="cabinet-cleanup-modal" onclick="if(event.target===this) closeCabinetCleanupModal()" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="lux-ring-card max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-amber-500/40">
+      <!-- Header -->
+      <div class="p-4 sm:p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0" style="background: rgba(245, 158, 11, 0.08);">
+        <div class="flex items-center gap-3">
+          <span class="lux-circle-icon lux-circle-amber" style="width: 42px; height: 42px; min-width: 42px; min-height: 42px;">🧹</span>
+          <div>
+            <h3 id="cleanup-modal-title" class="text-base sm:text-lg font-black text-white">تصفية الكابينة / البوكس</h3>
+            <p id="cleanup-modal-subtitle" class="text-[11px] text-slate-300 font-semibold">فرز الشغالين، المنتهين المربوطين، والبورتات الميتة/بدون بور لتفريغ السبلتر</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="sendCabinetCleanupWhatsApp()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition">📲 تقرير واتساب للفني</button>
+          <button type="button" onclick="closeCabinetCleanupModal()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-black">✕ إغلاق</button>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div id="cleanup-modal-body" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1"></div>
+    </div>
+  </div>
+
   <!-- MODAL: SUBSCRIBERS SPLIT DETAILS (نافذة فرز الطافي والشغال والتفاصيل) -->
   <div id="split-details-modal" onclick="if(event.target===this) closeSplitDetailsModal()" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[88vh] flex flex-col border border-slate-200 shadow-2xl overflow-hidden">
@@ -1836,6 +1859,27 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+        if (parsed && parsed.mode === 'fat_power_single' && Array.isArray(parsed.results)) {
+          let upd = 0;
+          parsed.results.forEach(r => {
+            const sub = state.subscribers.find(s =>
+              (r.subId && String(s.subId) === String(r.subId)) ||
+              (r.username && String(s.username).toUpperCase() === String(r.username).toUpperCase())
+            );
+            if (sub) {
+              sub.rxPower = (r.rxPower !== null && r.rxPower !== undefined && !isNaN(Number(r.rxPower))) ? Number(Number(r.rxPower).toFixed(2)) : -35.0;
+              sub.isRealPower = true;
+              if (r.ontStatus) sub.ontStatus = String(r.ontStatus);
+              sub.lastUpdated = `بور حقيقي مباشر (${parsed.syncedAt || 'الآن'})`;
+              upd++;
+            }
+          });
+          saveState();
+          renderAll();
+          if (activeCleanupPoleId) renderCabinetCleanupModal();
+          showToast(`⚡ تم تحديث البور الحقيقي لـ ${upd} مشترك في ${parsed.fat || 'الفات'}!`);
+          return;
+        }
           if (Array.isArray(parsed.poles) && Array.isArray(parsed.subscribers)) {
             state.pages = Array.isArray(parsed.pages) && parsed.pages.length
               ? parsed.pages
@@ -3232,6 +3276,12 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="openCabinetCleanupModal('${pole.id}')" class="px-3 py-1.5 rounded-full text-xs font-black bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm transition flex items-center gap-1" title="تصفية الكابينة ومعرفة البورتات الميتة والكيبلات بدون بور لفصلها">
+                  <span>🧹 تصفية الكابينة</span>
+                </button>
+                <button type="button" onclick="copySingleFatPowerScript('${pole.id}')" class="px-3 py-1.5 rounded-full text-xs font-black bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 transition flex items-center gap-1" title="نسخ كود سحب البور الحقيقي المباشر لهذا الفات من صفحة الوكيل خلال 5 ثواني">
+                  <span>⚡ بور حقيقي للفات</span>
+                </button>
                 ${hasPerm('editSubscribers') ? `<button type="button" onclick="openSubscriberModalForPort('${pole.id}', ${st.totalSubs + 1 <= pole.capacity ? st.totalSubs + 1 : 1})" class="px-3 py-1.5 rounded-full text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">+ ربط مشترك</button>` : ''}
                 <button type="button" onclick="filterTableByPole('${pole.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition">الجدول</button>
                 ${hasPerm('editPoles') ? `<button type="button" onclick="openPoleModal('${pole.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition">تعديل العمود</button>` : ''}
@@ -5707,6 +5757,356 @@ ${siteUrl}
         document.getElementById('quick-jump-fat-results')?.classList.add('hidden');
       }
     });
+
+    // =========================================================================
+    // CABINET / FAT BOX CLEANUP & INSTANT LIVE POWER FETCHER (تصفية الكابينة)
+    // =========================================================================
+    let activeCleanupPoleId = null;
+
+    function isSubscriberDeadOrNoPower(sub) {
+      const ontSt = String(sub.ontStatus || '').trim().toLowerCase();
+      const sn = String(sub.sn || '').trim().toUpperCase();
+      const noOnt = !sn || sn === 'بدون جهاز ONT' || sn === 'HWTC00000000';
+      const isOntDown = ontSt === 'down' || ontSt === 'los' || ontSt === 'offline' || ontSt === 'dyinggasp';
+      const isNoPower = sub.isRealPower && (sub.rxPower === null || sub.rxPower === undefined || Number(sub.rxPower) <= -30.0);
+      return noOnt || isOntDown || isNoPower;
+    }
+
+    function openCabinetCleanupModal(poleId) {
+      activeCleanupPoleId = poleId;
+      const modal = document.getElementById('cabinet-cleanup-modal');
+      if (modal) modal.classList.remove('hidden');
+      renderCabinetCleanupModal();
+    }
+
+    function closeCabinetCleanupModal() {
+      const modal = document.getElementById('cabinet-cleanup-modal');
+      if (modal) modal.classList.add('hidden');
+      activeCleanupPoleId = null;
+    }
+
+    function updateCleanupBoxMetrics(poleId) {
+      const pole = state.poles.find(p => p.id === poleId);
+      if (!pole) return;
+      const capVal = parseInt(document.getElementById('cleanup-cap-select')?.value || '16', 10);
+      const physVal = parseInt(document.getElementById('cleanup-physical-input')?.value || '0', 10);
+      pole.capacity = isNaN(capVal) ? 16 : capVal;
+      pole.physicalCables = isNaN(physVal) ? 0 : Math.max(0, physVal);
+      saveState();
+      renderAll();
+      renderCabinetCleanupModal();
+    }
+
+    function adjustGhostCableRemoved(poleId) {
+      const pole = state.poles.find(p => p.id === poleId);
+      if (!pole) return;
+      const pSubs = state.subscribers.filter(s => s.poleId === pole.id);
+      const curPhys = Number(pole.physicalCables !== undefined ? pole.physicalCables : pSubs.length);
+      if (curPhys > pSubs.length) {
+        pole.physicalCables = curPhys - 1;
+        saveState();
+        renderAll();
+        renderCabinetCleanupModal();
+        showToast('✅ تم تسجيل فصل كيبل مجهول وتفريغ بورت واحد في الكابينة!');
+      }
+    }
+
+    function disconnectAndCleanSubPort(subId) {
+      const idx = state.subscribers.findIndex(s => s.id === subId);
+      if (idx === -1) return;
+      const sub = state.subscribers[idx];
+      if (!confirm(`هل تم فصل كيبل المشترك "${sub.name}" من الكابينة وتريد إزالته لتفريغ البورت؟`)) return;
+      const pole = state.poles.find(p => p.id === sub.poleId);
+      state.subscribers.splice(idx, 1);
+      if (pole && pole.physicalCables !== undefined && Number(pole.physicalCables) > 0) {
+        pole.physicalCables = Number(pole.physicalCables) - 1;
+      }
+      reconcilePolesAndPorts();
+      saveState();
+      renderAll();
+      renderCabinetCleanupModal();
+      showToast(`✂️ تم تصفية البورت وفصل "${sub.name}" بنجاح!`);
+    }
+
+    function copySingleFatPowerScript(poleId) {
+      const pole = state.poles.find(p => p.id === poleId);
+      if (!pole) return;
+      const pSubs = state.subscribers.filter(s => s.poleId === pole.id && s.username);
+      const targets = pSubs.map(s => ({ subId: String(s.subId || ''), username: String(s.username || '').trim(), name: s.name }));
+      const fatLabel = pole.officialFat || ('FAT' + (pole.poleNumRaw || ''));
+
+      const scriptText = `(async () => {
+  const targets = ${JSON.stringify(targets)};
+  console.log("⚡ جاري سحب البور الحقيقي المباشر لـ " + targets.length + " مشترك في ${fatLabel} (${pole.fatCode})...");
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const results = [];
+  for (let i = 0; i < targets.length; i++) {
+    if (i > 0 && i % 10 === 0) {
+      console.log("⏳ انتظار 62 ثانية لتصفير حد الـ 10 طلبات/دقيقة في المشروع الوطني...");
+      await sleep(62000);
+    }
+    const t = targets[i];
+    try {
+      const res = await fetch('/api/subscriptions/device/ont?username=' + encodeURIComponent(t.username), { credentials: 'include' });
+      if (res.ok) {
+        const j = await res.json();
+        const m = j.model || j.data || j;
+        const st = (m.status && m.status.displayValue) ? m.status.displayValue : (m.status || '');
+        const rx = (m.rxPower !== undefined && m.rxPower !== null) ? Number(m.rxPower) : null;
+        results.push({ subId: t.subId, username: t.username, rxPower: rx, ontStatus: st, isRealPower: rx !== null });
+        console.log("✅ " + t.name + " => " + (rx !== null ? rx + " dBm" : "بدون بور") + " (" + st + ")");
+      } else {
+        results.push({ subId: t.subId, username: t.username, rxPower: null, ontStatus: 'Down', isRealPower: true });
+      }
+    } catch (e) {
+      results.push({ subId: t.subId, username: t.username, rxPower: null, ontStatus: 'Error', isRealPower: false });
+    }
+    await sleep(600);
+  }
+  const payload = { mode: "fat_power_single", fat: "${fatLabel}", poleId: "${pole.id}", syncedAt: new Date().toLocaleTimeString('ar-IQ'), results };
+  const jsonStr = JSON.stringify(payload);
+  try { await navigator.clipboard.writeText(jsonStr); console.log("📋 تم نسخ النتيجة للحافظة تلقائياً — الصقها داخل نافذة تصفية الكابينة!"); } catch(e) {}
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([jsonStr], { type: "application/json" }));
+  a.download = "power_${fatLabel}.json";
+  a.click();
+  console.log("🎉 اكتمل سحب البور الحقيقي لـ ${fatLabel}! العدد: " + results.length);
+})();`;
+
+      const ta = document.createElement('textarea');
+      ta.value = scriptText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(`⚡ تم نسخ كود البور الحقيقي لـ ${fatLabel} (${targets.length} مشترك) — الصقه في Console صفحة admin.ftth.iq!`);
+    }
+
+    function applyPastedFatPowerJSON() {
+      const raw = (document.getElementById('cleanup-power-paste-input')?.value || '').trim();
+      if (!raw) {
+        showToast('الصق كود نتيجة البور أولاً');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        const list = Array.isArray(parsed.results) ? parsed.results : (Array.isArray(parsed) ? parsed : []);
+        if (!list.length) {
+          showToast('الملف لا يحتوي على قراءات بور صالحة');
+          return;
+        }
+        let updated = 0;
+        list.forEach(r => {
+          const sub = state.subscribers.find(s =>
+            (r.subId && String(s.subId) === String(r.subId)) ||
+            (r.username && String(s.username).toUpperCase() === String(r.username).toUpperCase())
+          );
+          if (sub) {
+            if (r.rxPower !== null && r.rxPower !== undefined && !isNaN(Number(r.rxPower))) {
+              sub.rxPower = Number(Number(r.rxPower).toFixed(2));
+              sub.isRealPower = true;
+            } else {
+              sub.rxPower = -35.0;
+              sub.isRealPower = true;
+            }
+            if (r.ontStatus) sub.ontStatus = String(r.ontStatus);
+            sub.lastUpdated = `بور حقيقي مباشر (${parsed.syncedAt || 'الآن'})`;
+            updated++;
+          }
+        });
+        saveState();
+        renderAll();
+        renderCabinetCleanupModal();
+        showToast(`✅ تم تحديث البور الحقيقي المباشر لـ ${updated} مشترك في الكابينة!`);
+      } catch (e) {
+        showToast('صيغة JSON غير صحيحة — انسخ النتيجة كاملة من الـ Console');
+      }
+    }
+
+    function renderCabinetCleanupModal() {
+      const body = document.getElementById('cleanup-modal-body');
+      if (!body || !activeCleanupPoleId) return;
+      const pole = state.poles.find(p => p.id === activeCleanupPoleId);
+      if (!pole) return;
+
+      const fatLbl = pole.officialFat || ('FAT' + (pole.poleNumRaw || ''));
+      document.getElementById('cleanup-modal-title').textContent = `🧹 تصفية الكابينة: ${fatLbl} — ${pole.poleNumber} (${pole.fatCode})`;
+
+      const pSubs = state.subscribers.filter(s => s.poleId === pole.id);
+      const cap = Number(pole.capacity || 16);
+      const physCables = Number(pole.physicalCables !== undefined ? pole.physicalCables : pSubs.length);
+
+      // Classify registered ports cleanly into 3 field categories:
+      const deadSubs = pSubs.filter(s => isSubscriberDeadOrNoPower(s));
+      const deadIds = new Set(deadSubs.map(x => x.id));
+      const activeOnlineSubs = pSubs.filter(s => !deadIds.has(s.id) && s.status === 'online');
+      const expiredWiredSubs = pSubs.filter(s => !deadIds.has(s.id) && s.status !== 'online');
+
+      const ghostCables = Math.max(0, physCables - pSubs.length);
+      const totalToRemove = deadSubs.length + ghostCables;
+      const freeAfterCleanup = Math.max(0, cap - activeOnlineSubs.length - expiredWiredSubs.length);
+
+      document.getElementById('cleanup-modal-subtitle').textContent =
+        `السعة: ${cap} بورت | المربوط فعلياً: ${physCables} | جاهز للفصل والإزالة: ${totalToRemove} بورت (تتفرغ بعدها ${freeAfterCleanup} بورتات)`;
+
+      const renderMiniRow = (sub, badgeHtml, showRemoveBtn) => {
+        const pwrTxt = sub.isRealPower
+          ? (Number(sub.rxPower) <= -30 ? 'بدون بور (LOS)' : `${Number(sub.rxPower).toFixed(2)} dBm`)
+          : 'غير مفحوص بعد';
+        const ontBadge = sub.ontStatus
+          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${String(sub.ontStatus).toLowerCase() === 'up' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${sub.ontStatus}</span>`
+          : '';
+        return `
+          <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-black text-white">${sub.name}</span>
+                ${badgeHtml}
+                ${ontBadge}
+                ${renderRemainingDaysBadge(sub, false)}
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono text-slate-400 mt-1">
+                <span>بورت #${sub.port}</span>
+                <span>• معرف: ${sub.subId || '—'}</span>
+                <span>• SN: ${sub.sn || 'بدون ONT'}</span>
+                <span class="text-cyan-300 font-bold">• البور: ${pwrTxt}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a href="https://admin.ftth.iq/customer-details/${sub.subId}/details/view" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-bold text-[10px]">فحص بالصفحة</a>
+              ${showRemoveBtn ? `<button type="button" onclick="disconnectAndCleanSubPort('${sub.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-[10px]">✂️ فصل وتصفية</button>` : ''}
+            </div>
+          </div>
+        `;
+      };
+
+      body.innerHTML = `
+        <!-- Top Controls: Cabinet Capacity + Physical Cables Count -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs">
+          <div>
+            <label class="block text-slate-300 font-bold mb-1">سعة الكابينة / السبلتر (كم بورت تأخذ؟)</label>
+            <select id="cleanup-cap-select" onchange="updateCleanupBoxMetrics('${pole.id}')" class="w-full rounded-xl px-3 py-2 font-mono font-black text-white outline-none" style="background: #141619; border: 1px solid rgba(255,255,255,0.18);">
+              <option value="8" ${cap === 8 ? 'selected' : ''}>8 بورت</option>
+              <option value="16" ${cap === 16 ? 'selected' : ''}>16 بورت (القياسي)</option>
+              <option value="24" ${cap === 24 ? 'selected' : ''}>24 بورت</option>
+              <option value="32" ${cap === 32 ? 'selected' : ''}>32 بورت</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-amber-300 font-bold mb-1">عدد الكيبلات المربوطة فعلياً داخل الكابينة (أدخله من الميدان):</label>
+            <div class="flex items-center gap-2">
+              <input id="cleanup-physical-input" type="number" min="0" max="64" value="${physCables}" onchange="updateCleanupBoxMetrics('${pole.id}')" class="w-full rounded-xl px-3 py-2 font-mono font-black text-amber-300 outline-none" style="background: rgba(0,0,0,0.45); border: 1px solid rgba(245,158,11,0.4);" />
+              <button type="button" onclick="updateCleanupBoxMetrics('${pole.id}')" class="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 font-black shrink-0">حساب</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-Box Live Audit Summary -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/35">
+            <div class="text-2xl font-black font-mono text-emerald-400">${activeOnlineSubs.length}</div>
+            <div class="text-[11px] font-black text-emerald-200 mt-0.5">🟢 شغالين أونلاين</div>
+            <div class="text-[10px] text-slate-400">ممنوع الفصل</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/35">
+            <div class="text-2xl font-black font-mono text-amber-300">${expiredWiredSubs.length}</div>
+            <div class="text-[11px] font-black text-amber-200 mt-0.5">🟡 منتهي مربوط</div>
+            <div class="text-[10px] text-slate-400">مخلص اشتراك بالبوكس</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-rose-500/20 border border-rose-500/45">
+            <div class="text-2xl font-black font-mono text-rose-400">${deadSubs.length + ghostCables}</div>
+            <div class="text-[11px] font-black text-rose-200 mt-0.5">🔴 بدون بور / مجهول</div>
+            <div class="text-[10px] text-rose-300">شيلهن لتصفية الكابينة!</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-sky-500/15 border border-sky-500/35">
+            <div class="text-2xl font-black font-mono text-sky-300">${freeAfterCleanup} / ${cap}</div>
+            <div class="text-[11px] font-black text-sky-200 mt-0.5">⚪ بورتات متاحة</div>
+            <div class="text-[10px] text-slate-400">بعد تصفية الميتة</div>
+          </div>
+        </div>
+
+        <!-- Instant Real Power Puller for THIS Cabinet -->
+        <div class="p-3.5 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-black text-cyan-300">⚡ فحص البور الحقيقي المباشر لبورتات ${fatLbl} الآن:</span>
+              <p class="text-[11px] text-slate-300 mt-0.5">انسخ الكود والصقه بـ Console صفحة الوكيل (يأخذ 5 ثواني)، ثم الصق النتيجة هنا لفرز البورتات الي بدون بور تلقائياً.</p>
+            </div>
+            <button type="button" onclick="copySingleFatPowerScript('${pole.id}')" class="px-3.5 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs shrink-0">⚡ نسخ كود سحب البور لـ ${fatLbl}</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="cleanup-power-paste-input" type="text" placeholder="الصق نتيجة JSON للبور الحقيقي هنا واضغط تطبيق..." class="flex-1 rounded-xl px-3 py-2 font-mono text-[11px] text-white outline-none" style="background: rgba(0,0,0,0.45); border: 1px solid rgba(34,211,238,0.3);" />
+            <button type="button" onclick="applyPastedFatPowerJSON()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shrink-0">تطبيق البور</button>
+          </div>
+        </div>
+
+        <!-- SECTION 1: DEAD / NO-POWER / GHOST CABLES TO REMOVE -->
+        <div class="space-y-2">
+          <h4 class="text-xs sm:text-sm font-black text-rose-400 flex items-center gap-2">
+            <span>🔴 1. بورتات وكيبلات جاهزة للفصل والتصفية (${deadSubs.length + ghostCables})</span>
+          </h4>
+          ${ghostCables > 0 ? `
+            <div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <div class="font-black text-rose-200">⚠️ يوجد ${ghostCables} كيبلات مربوطة فعلياً بالسبلتر بدون أي مشترك بالنظام (كيبلات مجهولة / ميتة)!</div>
+                <div class="text-[11px] text-slate-300 mt-0.5">المربوط بالميدان (${physCables}) أكبر من المسجلين بالنظام (${pSubs.length}) — افحصهم بجهاز البور ميتر وافصل الكيبلات الي ما بيها ليزر/بور.</div>
+              </div>
+              <button type="button" onclick="adjustGhostCableRemoved('${pole.id}')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-[11px] shrink-0">✅ تم فصل كيبل مجهول (-1)</button>
+            </div>
+          ` : ''}
+          ${deadSubs.length ? deadSubs.map(s => renderMiniRow(s, '<span class="px-2 py-0.5 rounded bg-rose-500/25 text-rose-200 text-[10px] font-black">بدون بور / ميت</span>', true)).join('') : (ghostCables === 0 ? '<div class="p-3 rounded-xl bg-white/5 text-xs text-slate-400 font-bold">لا توجد بورتات ميتة أو بدون بور مسجلة حالياً — اضغط «نسخ كود سحب البور» لفحص البور الحي الآن.</div>' : '')}
+        </div>
+
+        <!-- SECTION 2: EXPIRED BUT STILL WIRED -->
+        <div class="space-y-2">
+          <h4 class="text-xs sm:text-sm font-black text-amber-300">🟡 2. مشتركين منتهي اشتراكهم لكن مربوطين بالكابينة (${expiredWiredSubs.length})</h4>
+          ${expiredWiredSubs.length ? expiredWiredSubs.map(s => renderMiniRow(s, '<span class="px-2 py-0.5 rounded bg-amber-500/25 text-amber-200 text-[10px] font-black">منتهي مربوط</span>', true)).join('') : '<div class="p-3 rounded-xl bg-white/5 text-xs text-slate-400 font-bold">لا يوجد مشتركين منتهين في هذا البوكس.</div>'}
+        </div>
+
+        <!-- SECTION 3: ACTIVE ONLINE (KEEP CONNECTED) -->
+        <div class="space-y-2">
+          <h4 class="text-xs sm:text-sm font-black text-emerald-400">🟢 3. مشتركين شغالين أونلاين — ممنوع الفصل (${activeOnlineSubs.length})</h4>
+          ${activeOnlineSubs.length ? activeOnlineSubs.map(s => renderMiniRow(s, '<span class="px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-200 text-[10px] font-black">شغال أونلاين</span>', false)).join('') : '<div class="p-3 rounded-xl bg-white/5 text-xs text-slate-400 font-bold">لا يوجد شغالين أونلاين.</div>'}
+        </div>
+      `;
+    }
+
+    function sendCabinetCleanupWhatsApp() {
+      if (!activeCleanupPoleId) return;
+      const pole = state.poles.find(p => p.id === activeCleanupPoleId);
+      if (!pole) return;
+      const pSubs = state.subscribers.filter(s => s.poleId === pole.id);
+      const deadSubs = pSubs.filter(s => isSubscriberDeadOrNoPower(s));
+      const deadIds = new Set(deadSubs.map(x => x.id));
+      const activeOnlineSubs = pSubs.filter(s => !deadIds.has(s.id) && s.status === 'online');
+      const expiredWiredSubs = pSubs.filter(s => !deadIds.has(s.id) && s.status !== 'online');
+      const physCables = Number(pole.physicalCables !== undefined ? pole.physicalCables : pSubs.length);
+      const ghostCables = Math.max(0, physCables - pSubs.length);
+      const fatLbl = pole.officialFat || ('FAT' + (pole.poleNumRaw || ''));
+
+      let msg = `🧹 أمر تصفية كابينة FTTH:
+`;
+      msg += `📍 البوكس: ${fatLbl} — ${pole.poleNumber} (${pole.fatCode})
+`;
+      msg += `📦 السعة: ${pole.capacity || 16} بورت | المربوط فعلياً: ${physCables}
+`;
+      msg += `🟢 شغالين أونلاين: ${activeOnlineSubs.length}
+`;
+      msg += `🟡 منتهين مربوطين: ${expiredWiredSubs.length}
+`;
+      msg += `🔴 بدون بور/ميتة للفصل: ${deadSubs.length}
+`;
+      if (ghostCables > 0) msg += `⚠️ كيبلات مجهولة بدون مشترك للفصل: ${ghostCables}
+`;
+      if (deadSubs.length) {
+        msg += `
+قائمة البورتات الميتة للإزالة:
+`;
+        deadSubs.forEach((s, i) => { msg += `${i + 1}. ${s.name} (بورت #${s.port} - ${s.sn || 'بدون ONT'})
+`; });
+      }
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
       applyThemeMode(localStorage.getItem(THEME_STORAGE_KEY) || 'gold', true);
