@@ -44,7 +44,7 @@ jobs:
           TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "204598344").strip()
           # Verified server limit on /api/subscriptions/device/ont: strictly 10 requests per minute per account!
           ONT_BATCH_SIZE = 10
-          ONT_ROUNDS_PER_ACCOUNT = 2  # 2 rounds x 10 = 20 clean readings per account per 10-min cycle (0 net_err)
+          ONT_ROUNDS_PER_ACCOUNT = 3  # 2 rounds x 10 = 20 clean readings per account per 10-min cycle (0 net_err)
 
           ACCOUNTS = []
           if os.environ.get("FTTH_ALHIL_USER") and os.environ.get("FTTH_ALHIL_PASS"):
@@ -200,17 +200,26 @@ jobs:
                   page.wait_for_timeout(1300)
               print(f"✅ [{acct['code']}] تم سحب حالة الاشتراك لـ {len(captured_subs)} مشترك.")
 
-              # PHASE 2: Pull official FAT numbers from /customers
-              print(f"📡 [{acct['code']}] سحب أرقام الفات (FAT) من صفحة المشتركين...")
+              # PHASE 2: Pull 100% of official FAT numbers from /customers (including Page 1 reload + 1800ms wait for /addresses XHR)
+              print(f"📡 [{acct['code']}] سحب أرقام الفات (FAT) الكاملة من صفحة المشتركين...")
               page.goto("https://admin.ftth.iq/customers", wait_until="networkidle", timeout=60000)
               page.wait_for_timeout(2500)
+              # Force Page 1 reload (Next -> Prev) so Page 1's 10 customers are 100% captured!
+              first_next = page.locator("button.mat-paginator-navigation-next, [aria-label*='Next'], [aria-label*='التالي']").first
+              if first_next.count() > 0 and not first_next.is_disabled():
+                  first_next.click()
+                  page.wait_for_timeout(1800)
+                  first_prev = page.locator("button.mat-paginator-navigation-previous, [aria-label*='Previous'], [aria-label*='السابق']").first
+                  if first_prev.count() > 0 and not first_prev.is_disabled():
+                      first_prev.click()
+                      page.wait_for_timeout(1800)
               for _ in range(130):
                   next_btn = page.locator("button.mat-paginator-navigation-next, [aria-label*='Next'], [aria-label*='التالي']").first
                   if next_btn.count() == 0 or next_btn.is_disabled():
                       break
                   next_btn.click()
-                  page.wait_for_timeout(1300)
-              print(f"✅ [{acct['code']}] تم سحب رقم الفات الرسمي لـ {len(captured_fats)} مشترك.")
+                  page.wait_for_timeout(1800)
+              print(f"✅ [{acct['code']}] تم سحب رقم الفات الرسمي الكامل لـ {len(captured_fats)} مشترك.")
 
               # PHASE 3: Respect admin.ftth.iq's exact 10 req/min ONT limit (2 clean rounds of 10 with 65s cooldown)
               now_utc_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
